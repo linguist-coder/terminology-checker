@@ -111,25 +111,18 @@ def _page_lines(page, vertical) -> list[_Line]:
     from pdfplumber.utils import cluster_objects
 
     rows = cluster_objects(page.extract_words(return_chars=True), "top", 3)
-    cell_starts = []
+    cell_starts = []  # for each row, the words after a wide gap
     for row in rows:
         row.sort(key=lambda w: w["x0"])
         height = row[0]["bottom"] - row[0]["top"]
-        cell_starts += [row[0]] + [b for a, b in zip(row, row[1:]) if b["x0"] - a["x1"] > height]
+        cell_starts.append(
+            [row[0]] + [b for a, b in zip(row, row[1:]) if b["x0"] - a["x1"] > height]
+        )
 
     lines = []
     for n, row in enumerate(rows):
         size = median(c["size"] for w in row for c in w["chars"])
         gaps = [b["x0"] - a["x1"] for a, b in zip(row, row[1:])]
-        # Words in a narrow justified column can be far apart. The first word of the next line
-        # shows this: it would not fit on this line, even with normal spaces.
-        justified = any(
-            -1 < row[0]["x0"] - below[0]["x0"] < 3 * size
-            and 0 < below[0]["top"] - row[0]["top"] < 3 * size
-            and sum(w["x1"] - w["x0"] + 0.3 * size for w in [*row, below[0]]) - 0.3 * size
-            > row[-1]["x1"] - row[0]["x0"]
-            for below in rows[n + 1:n + 2]
-        )
         parts = [[row[0]]]
         for i, (a, b, gap) in enumerate(zip(row, row[1:], gaps)):
             # Wide gaps are normal in a justified line, but there they are all about equal.
@@ -137,10 +130,12 @@ def _page_lines(page, vertical) -> list[_Line]:
             wide = bool(others) and gap > 1.5 * size and gap > 2 * median(others)
             # If all gaps are equal or there is only one, it must be very wide, or the word must
             # line up with a row close by.
-            wide = wide or not justified and (gap > 6 * size or gap > 3 * size and any(
+            wide = wide or gap > 6 * size or gap > 1.5 * size and any(
                 abs(w["x0"] - b["x0"]) < 1 and 3 < abs(w["top"] - b["top"]) < 5 * size
-                for w in cell_starts
-            ))
+                for starts in cell_starts[max(0, n - 5):n + 6] for w in starts
+            )
+            if wide and _is_justified(row, i, gaps, size, cell_starts[n + 1:n + 3]):
+                wide = False
             if len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
                 wide = False  # the space after a bullet
             # The gap must be cell padding. Inline code can have a box with vertical edges too.
@@ -153,6 +148,33 @@ def _page_lines(page, vertical) -> list[_Line]:
             parts[-1].append(b)
         lines.extend(_make_line(part) for part in parts)
     return sorted(lines, key=lambda line: (line.bottom, line.x0))
+
+
+def _is_justified(row, i, gaps, size, next_starts) -> bool:
+    """True if gap `i` is only stretched word space in a narrow justified column.
+
+    In such a line the gaps are equal, and the first word of the next line would not fit.
+    """
+    first, last = i, i + 1
+    while first > 0 and abs(gaps[first - 1] - gaps[i]) < 0.1 * gaps[i]:
+        first -= 1
+    while last < len(gaps) and abs(gaps[last] - gaps[i]) < 0.1 * gaps[i]:
+        last += 1
+    start = row[first]
+    # The space to the next column can be as wide by chance, so try each possible line end.
+    for stop in range(i + 1, last + 1):
+        end = row[stop]
+        text_width = sum(w["x1"] - w["x0"] + 0.36 * size for w in row[first:stop + 1])
+        for starts in next_starts:
+            if not 0 < starts[0]["top"] - start["top"] < 3 * size:
+                continue
+            # A cell below starts at the same place but ends elsewhere, so this is a table.
+            if any(abs(w["x0"] - end["x0"]) < 1 < abs(w["x1"] - end["x1"]) for w in starts):
+                continue
+            below = next((w for w in starts if -1 < start["x0"] - w["x0"] < 3 * size), None)
+            if below and text_width + below["x1"] - below["x0"] > end["x1"] - start["x0"]:
+                return True
+    return False
 
 
 def _make_line(words) -> _Line:

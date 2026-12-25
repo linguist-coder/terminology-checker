@@ -85,11 +85,15 @@ class TextTests(unittest.TestCase):
         text = "Run pre-\nand/or post-installation checks.\n"
         self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
 
-        for term in ("versus", "vs.", "through", "rather than", "instead of"):
+        for term in ("versus", "vs.", "through", "rather than", "instead of", "along with", "in"):
             self.assertEqual(len(self._contexts(term, f"Compare pre-\n{term} post-release data.\n")), 1)
         self.assertEqual(self._contexts("alias", "Check the ali-\nas first.\n"), ["Check the ali-as first."])
         text = "Run the pre-\nas well as the post-installation tests.\n"
         self.assertEqual(len(self._contexts("as well as", text)), 1)
+
+        text = "Make sure you use single-\nor double-sided printing.\n"
+        self.assertEqual(
+            self._contexts("make sure", text), ["Make sure you use single- or double-sided printing."])
 
     def test_soft_hyphen(self):
         self.assertEqual(len(self._contexts("email", "Open the e\u00ad\nmail attachment.")), 1)
@@ -178,6 +182,24 @@ class PdfLayoutTests(unittest.TestCase):
                 124: [("authentication.", 50, 115)],
             }),
             "the configuration in a\nresponsible for\nauthentication.")
+
+    def test_justified_text_beside_other_text(self):
+        """A step number on the left and a second column on the right"""
+        self.assertEqual(
+            self._page_text({
+                100: [("1.", 50, 58), ("Prior", 65, 86), ("to", 151, 160),
+                      ("See", 200, 217), ("page", 220, 242)],
+                112: [("authentication,", 65, 130), ("20", 200, 211)],
+            }),
+            "1. Prior to\nauthentication,\n\nSee page\n\n20")
+
+    def test_two_narrow_columns(self):
+        self.assertEqual(
+            self._page_text({
+                100: [("Power", 50, 79), ("On", 120, 133)],
+                112: [("Encryption", 50, 99), ("Enabled", 120, 157)],
+            }),
+            "Power\n\nOn\n\nEncryption\n\nEnabled")
 
     def test_three_narrow_columns(self):
         self.assertEqual(

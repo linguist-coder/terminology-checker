@@ -16,7 +16,12 @@ _HYPHEN = "[-\u2010\u00ad]"
 # In "pre-" / "and post-installation" the hyphen does not divide a word.
 _WRAP = r"[^\S\n]*\n[^\S\n]*"
 _PREFIX = r"\b(?:de|dis|inter|mis|over|pre|re|sub|un)"
-_JOINING_WORD = r"(?:and|as|instead|nor|or|rather|than|through|to|until|versus|vs)\b(?![-\u2010])"
+# Words that can follow in "pre- and post-installation". None of them ends a word like "rebut".
+_JOINING_WORD = (
+    r"(?:along|and|as|at|by|during|for|from|if|in|including|instead|into|is|nor|not|of|on|or|plus"
+    r"|rather|than|then|through|to|together|until|versus|via|vs|when|while|with|without)"
+    r"\b(?![-\u2010])"
+)
 _SPLIT_PREFIX = re.compile(
     rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
     rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
@@ -100,9 +105,10 @@ def _on_one_line(text: str) -> str:
     for line in text.splitlines():
         line = line.strip()
         divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
-        if divided and re.match(_JOINING_WORD, line, re.IGNORECASE):
-            # "pre-" / "and post-", but not "bi-" / "as"
-            divided = not re.search(rf"(?:{_PREFIX}|\d)[-\u2010]\Z", joined[-10:], re.IGNORECASE)
+        if divided and joined[-1] != "\u00ad" and re.match(_JOINING_WORD, line, re.IGNORECASE):
+            # "single-" / "or double-sided", "pre-" / "to post-", but not "bi-" / "as"
+            divided = not re.match(r"(?:and|or)\b", line, re.IGNORECASE) and not re.search(
+                rf"(?:{_PREFIX}|\d)[-\u2010]\Z", joined[-10:], re.IGNORECASE)
         glue = "" if divided else " "
         joined += glue + line
     return joined.strip()
