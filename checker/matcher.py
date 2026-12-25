@@ -18,7 +18,7 @@ _WRAP = r"[^\S\n]*\n[^\S\n]*"
 _PREFIX = r"\b(?:de|dis|inter|mis|over|pre|re|sub|un)"
 # Words that can follow in "pre- and post-installation". None of them ends a word like "rebut".
 _JOINING_WORD = (
-    r"(?:after|against|along|alongside|and|are|as|at|because|before|by|can|combined|compared|due|during"
+    r"(?:after|against|along|alongside|and|are|as|at|because|before|by|can|compared|during"
     r"|followed|for|from|if|in|including|instead|into|is|must|nor|not|of|on|only|or|plus|rather|relative"
     r"|should|since|than|then|through|to|together|unless|until|versus|via|vs|was|were|when|where|whether"
     r"|while|will|with|without)\b(?![-\u2010])"

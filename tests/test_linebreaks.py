@@ -147,6 +147,7 @@ class TextTests(unittest.TestCase):
 
     def test_rest_of_a_broken_word_is_not_a_term(self):
         self.assertEqual(self._contexts("view", "Open the print pre-\nview first.\n"), [])
+        self.assertEqual(self._contexts("due", "Review all over-\ndue invoices.\n"), [])
         self.assertEqual(self._contexts("view", "Open the pre-" + " " * 50 + "\nview first.\n"), [])
         self.assertEqual(len(self._contexts("view", "Open the print\nview first.\n")), 1)
         self.assertEqual(len(self._contexts("printer", "a network-printer driver\n")), 1)
