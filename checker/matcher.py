@@ -15,9 +15,11 @@ _HYPHEN = "[-\u2010\u00ad]"
 # After a line-end hyphen, "view" in "pre-" / "view" is only the rest of a longer word.
 # In "pre-" / "and post-installation" the hyphen does not divide a word.
 _WRAP = r"[^\S\n]*\n[^\S\n]*"
-_JOINING_WORD = r"(?:and|or|to)\b"
+_JOINING_WORD = r"(?:and|as|nor|or|to)\b(?!-)"
 _SPLIT_PREFIX = re.compile(
-    rf"\b(?:de|dis|inter|mis|over|pre|re|sub|un){_HYPHEN}{_WRAP}(?=\S)(?!{_JOINING_WORD})", re.IGNORECASE
+    rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
+    rf"|\b(?:de|dis|inter|mis|over|pre|re|sub|un)[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
+    re.IGNORECASE,
 )
 REVIEW_REASON = "No usable AI decision for this item. Please review it manually."
 
@@ -72,9 +74,9 @@ def _term_pattern(term: str) -> re.Pattern:
     end = r"\b" if re.search(r"\w\Z", term) else ""
 
     pattern = ""
-    for part in re.findall(r" +|[^ ]+", term):
-        if part[0] == " ":
-            pattern += f"(?:{part}|{_WRAP})"
+    for part in re.findall(r"\s+|\S+", term):
+        if part.isspace():
+            pattern += f"(?:{re.escape(part)}|{_WRAP})"
             continue
         for i, char in enumerate(part):
             pattern += re.escape(char)
@@ -83,13 +85,15 @@ def _term_pattern(term: str) -> re.Pattern:
                 pattern += f"(?:{_WRAP})?"  # "e-" / "mail"
             elif i and len(around) == 4 and around.isalpha():
                 pattern += f"(?:{_HYPHEN}{_WRAP})?"  # "utili-" / "se"
+            elif part[i:i + 2].isalpha() and i < len(part) - 1:
+                pattern += f"(?:\u00ad{_WRAP})?"  # a soft hyphen can also follow one letter
     return re.compile(start + pattern + end, re.IGNORECASE)
 
 
 def _on_one_line(text: str) -> str:
     """Join wrapped lines for the report. A line-end hyphen stays visible: "utili-se"."""
     joined = ""
-    for line in text.split("\n"):
+    for line in text.splitlines():
         line = line.strip()
         divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
         glue = "" if divided and not re.match(_JOINING_WORD, line, re.IGNORECASE) else " "

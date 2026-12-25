@@ -74,6 +74,7 @@ class TextTests(unittest.TestCase):
             ("UTF-8", "Save as UTF-\n8 without a BOM."),
             ("e\u2010mail", "Use e\u2010\nmail."),
             ("USB-C", "Connect via USB-\nC. Then reboot."),
+            ("end-to-end", "Use end-\nto-end encryption."),
         ):
             with self.subTest(term=term):
                 contexts = self._contexts(term, text)
@@ -83,6 +84,19 @@ class TextTests(unittest.TestCase):
     def test_hyphen_before_and_or(self):
         text = "Run pre-\nand/or post-installation checks.\n"
         self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
+
+        text = "Run the pre-\nas well as the post-installation tests.\n"
+        self.assertEqual(len(self._contexts("as well as", text)), 1)
+
+    def test_soft_hyphen(self):
+        self.assertEqual(len(self._contexts("email", "Open the e\u00ad\nmail attachment.")), 1)
+        self.assertEqual(len(self._contexts("antivirus", "Check the anti\u00ad\nvirus software.")), 1)
+        self.assertEqual(self._contexts("virus", "Check the anti\u00ad\nvirus software."), [])
+
+    def test_line_separator_in_context(self):
+        self.assertEqual(
+            self._contexts("click on", "Click on the button\u2028to continue."),
+            ["Click on the button to continue."])
 
     def test_separate_lines_of_plain_text(self):
         # Without the check for each kind of line, these would be joined.
@@ -96,6 +110,8 @@ class TextTests(unittest.TestCase):
         start = time.perf_counter()
         spaces = [GlossaryEntry("word  " * 40 + "end", "x", ""), GlossaryEntry("a" * 8000, "x", "")]
         self.assertEqual(find_matches("word \n " * 40 + "bad", spaces), [])
+        tabs = [GlossaryEntry("word-\t " * 40 + "end", "x", "")]
+        self.assertEqual(find_matches("word-\t \n \t " * 40 + "bad", tabs), [])
         found = find_matches("run\n" + "use " * 60000, [GlossaryEntry("use", "x", "")])
         self.assertEqual(len(found), 60000)
         self.assertLess(time.perf_counter() - start, 5)
@@ -137,6 +153,20 @@ class PdfLayoutTests(unittest.TestCase):
         self.assertEqual(
             self._page_text({100: [("prior", 50, 70), ("to", 101, 110)], 112: [("installation.", 50, 102)]}),
             "prior to\ninstallation.")
+        # "to" ends two lines at the right edge. That is not a second column.
+        self.assertEqual(
+            self._page_text({
+                100: [("In", 50, 58), ("order", 87, 111), ("to", 142, 151)],
+                112: [("accommodate", 50, 113)],
+                124: [("changes", 50, 87), ("to", 142, 151)],
+            }),
+            "In order to\naccommodate\nchanges to")
+        self.assertEqual(
+            self._page_text({
+                100: [("the", 50, 64), ("configuration", 79, 136), ("in", 151, 159), ("a", 174, 180)],
+                112: [("responsible", 50, 101), ("for", 168, 180)],
+            }),
+            "the configuration in a\nresponsible for")
 
     def test_vertical_rule_between_cells(self):
         words = {100: [("network", 50, 85), ("printer", 98, 126)]}
@@ -162,6 +192,8 @@ class PdfLayoutTests(unittest.TestCase):
         h = {"orientation": "h", "top": 113, "bottom": 113}
         pieces = [{**h, "x0": 45, "x1": 80}, {**h, "x0": 80, "x1": 149}]
         self.assertEqual(self._page_text(rows, pieces), "network\n\nprinter")
+        uneven = [{**h, "x0": 80, "x1": 149, "top": 112.5}, {**h, "x0": 45, "x1": 80}]
+        self.assertEqual(self._page_text(rows, uneven), "network\n\nprinter")
         rule = {**h, "x0": 49, "x1": 86}
         sides = [{"orientation": "v", "x0": x, "x1": x, "top": 97, "bottom": 130} for x in (49, 86)]
         self.assertEqual(self._page_text(rows, [rule]), "network\nprinter")

@@ -119,19 +119,27 @@ def _page_lines(page, vertical) -> list[_Line]:
     for row in rows:
         size = median(c["size"] for w in row for c in w["chars"])
         gaps = [b["x0"] - a["x1"] for a, b in zip(row, row[1:])]
+        # Two words in a narrow justified column can be far apart. Such a line starts and ends
+        # at the same positions as a longer line close by.
+        justified = len(row) == 2 and any(
+            len(other) > 2 and abs(other[0]["top"] - row[0]["top"]) < 5 * size
+            and abs(other[0]["x0"] - row[0]["x0"]) < 1 and abs(other[-1]["x1"] - row[-1]["x1"]) < 1
+            for other in rows
+        )
         parts = [[row[0]]]
         for i, (a, b, gap) in enumerate(zip(row, row[1:], gaps)):
             # Wide gaps are normal in a justified line, but there they are all about equal.
             others = gaps[:i] + gaps[i + 1:]
             wide = bool(others) and gap > 1.5 * size and gap > 2 * median(others)
-            # Two words in a narrow justified column can also be far apart, so a gap that has
-            # nothing to compare with must be very wide or line up with a row close by.
-            wide = wide or gap > 6 * size or gap > 3 * size and any(
-                abs(w["x0"] - b["x0"]) < 1 and 3 < abs(w["top"] - b["top"]) < 5 * size
+            # A gap that has nothing to compare with must be very wide, or the word must line up
+            # on the left with a row close by, but not on the right as in a justified column.
+            wide = wide or gap > 6 * size or not others and gap > 3 * size and any(
+                abs(w["x0"] - b["x0"]) < 1 < abs(w["x1"] - b["x1"])
+                and 3 < abs(w["top"] - b["top"]) < 5 * size
                 for w in cell_starts
             )
-            if len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
-                wide = False  # the space after a bullet
+            if justified or len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
+                wide = False  # the second case is the space after a bullet
             # The gap must be cell padding. Inline code can have a box with vertical edges too.
             ruled = gap > size and any(
                 a["x1"] - 1 <= e["x0"] <= b["x0"] + 1 and e["top"] < a["bottom"] and e["bottom"] > a["top"]
@@ -161,14 +169,17 @@ def _make_line(words) -> _Line:
 
 def _horizontal_rules(page, vertical) -> list[tuple]:
     """Horizontal lines as (x0, x1, y, boxed). Pieces drawn end to end become one line."""
+    from pdfplumber.utils import cluster_objects
+
     rules = []
-    edges = [e for e in page.edges if e["orientation"] == "h"]
-    for e in sorted(edges, key=lambda e: (round(e["top"]), e["x0"])):
-        if rules and abs(e["top"] - rules[-1][2]) < 1 and e["x0"] <= rules[-1][1] + 1:
-            x0, x1, y = rules[-1]
-            rules[-1] = (x0, max(x1, e["x1"]), y)
-        else:
-            rules.append((e["x0"], e["x1"], e["top"]))
+    for level in cluster_objects([e for e in page.edges if e["orientation"] == "h"], "top", 1):
+        level.sort(key=lambda e: e["x0"])
+        for i, e in enumerate(level):
+            if i and e["x0"] <= rules[-1][1] + 1:
+                x0, x1, y = rules[-1]
+                rules[-1] = (x0, max(x1, e["x1"]), y)
+            else:
+                rules.append((e["x0"], e["x1"], e["top"]))
     # An underline can be a thin rectangle, so only taller sides make a table cell.
     sides = [v for v in vertical if v["bottom"] - v["top"] > 5]
     return [
