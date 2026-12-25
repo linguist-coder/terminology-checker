@@ -85,7 +85,7 @@ class TextTests(unittest.TestCase):
         text = "Run pre-\nand/or post-installation checks.\n"
         self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
 
-        for term in ("versus", "vs.", "through"):
+        for term in ("versus", "vs.", "through", "rather than", "instead of"):
             self.assertEqual(len(self._contexts(term, f"Compare pre-\n{term} post-release data.\n")), 1)
         self.assertEqual(self._contexts("alias", "Check the ali-\nas first.\n"), ["Check the ali-as first."])
         text = "Run the pre-\nas well as the post-installation tests.\n"
@@ -101,6 +101,9 @@ class TextTests(unittest.TestCase):
             self._contexts("click on", "Click on the button\u2028to continue."),
             ["Click on the button to continue."])
         self.assertEqual(len(self._contexts("preview", "Select the print pre-\u2028view.")), 1)
+
+    def test_number_sign_is_not_a_heading(self):
+        self.assertEqual(len(self._contexts("preview", "#1: Check the print pre-\nview first.")), 1)
 
     def test_separate_lines_of_plain_text(self):
         # Without the check for each kind of line, these would be joined.

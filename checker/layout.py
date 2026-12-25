@@ -38,7 +38,7 @@ def separate_paragraphs(text: str) -> str:
 
 def _reads_on(prev: str, line: str, prev_is_full: bool) -> bool:
     """Judge from the wording whether `line` continues the text of `prev`."""
-    if prev.lstrip().startswith("#"):
+    if re.match(r"\s*#+\s", prev):  # Markdown heading
         return False
     if _BROKEN_WORD.search(prev) and line.lstrip()[:1].isalnum():
         return True  # "USB-" / "C. Then" is not a list item

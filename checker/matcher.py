@@ -16,7 +16,7 @@ _HYPHEN = "[-\u2010\u00ad]"
 # In "pre-" / "and post-installation" the hyphen does not divide a word.
 _WRAP = r"[^\S\n]*\n[^\S\n]*"
 _PREFIX = r"\b(?:de|dis|inter|mis|over|pre|re|sub|un)"
-_JOINING_WORD = r"(?:and|as|but|nor|or|than|through|to|until|versus|vs)\b(?![-\u2010])"
+_JOINING_WORD = r"(?:and|as|instead|nor|or|rather|than|through|to|until|versus|vs)\b(?![-\u2010])"
 _SPLIT_PREFIX = re.compile(
     rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
     rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
