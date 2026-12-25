@@ -85,6 +85,9 @@ class TextTests(unittest.TestCase):
         text = "Run pre-\nand/or post-installation checks.\n"
         self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
 
+        for term in ("versus", "vs.", "through"):
+            self.assertEqual(len(self._contexts(term, f"Compare pre-\n{term} post-release data.\n")), 1)
+        self.assertEqual(self._contexts("alias", "Check the ali-\nas first.\n"), ["Check the ali-as first."])
         text = "Run the pre-\nas well as the post-installation tests.\n"
         self.assertEqual(len(self._contexts("as well as", text)), 1)
 
@@ -97,6 +100,7 @@ class TextTests(unittest.TestCase):
         self.assertEqual(
             self._contexts("click on", "Click on the button\u2028to continue."),
             ["Click on the button to continue."])
+        self.assertEqual(len(self._contexts("preview", "Select the print pre-\u2028view.")), 1)
 
     def test_separate_lines_of_plain_text(self):
         # Without the check for each kind of line, these would be joined.
@@ -112,6 +116,8 @@ class TextTests(unittest.TestCase):
         self.assertEqual(find_matches("word \n " * 40 + "bad", spaces), [])
         tabs = [GlossaryEntry("word-\t " * 40 + "end", "x", "")]
         self.assertEqual(find_matches("word-\t \n \t " * 40 + "bad", tabs), [])
+        cell = [GlossaryEntry("word\n" * 40 + "end", "x", "")]
+        self.assertEqual(find_matches("word\n" * 40 + "bad", cell), [])
         found = find_matches("run\n" + "use " * 60000, [GlossaryEntry("use", "x", "")])
         self.assertEqual(len(found), 60000)
         self.assertLess(time.perf_counter() - start, 5)
@@ -159,14 +165,24 @@ class PdfLayoutTests(unittest.TestCase):
                 100: [("In", 50, 58), ("order", 87, 111), ("to", 142, 151)],
                 112: [("accommodate", 50, 113)],
                 124: [("changes", 50, 87), ("to", 142, 151)],
+                136: [("authentication", 50, 112)],
             }),
-            "In order to\naccommodate\nchanges to")
+            "In order to\naccommodate\nchanges to\nauthentication")
         self.assertEqual(
             self._page_text({
                 100: [("the", 50, 64), ("configuration", 79, 136), ("in", 151, 159), ("a", 174, 180)],
                 112: [("responsible", 50, 101), ("for", 168, 180)],
+                124: [("authentication.", 50, 115)],
             }),
-            "the configuration in a\nresponsible for")
+            "the configuration in a\nresponsible for\nauthentication.")
+
+    def test_three_narrow_columns(self):
+        self.assertEqual(
+            self._page_text({
+                100: [("network", 54, 89), ("factory", 120, 152), ("manual", 186, 217)],
+                112: [("printer", 54, 82), ("default", 120, 149), ("setup", 186, 211)],
+            }),
+            "network\nprinter\n\nfactory\ndefault\n\nmanual\nsetup")
 
     def test_vertical_rule_between_cells(self):
         words = {100: [("network", 50, 85), ("printer", 98, 126)]}

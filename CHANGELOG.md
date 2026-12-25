@@ -6,7 +6,7 @@
 
 - Terms split by a line wrap were missed, for example `prior` at the end of a line and `to` at the start of the next, or `utili-` / `se`. The checker now finds most of them in PDF, Word and text files. In PDF files it uses positions, font sizes and ruled lines to keep list items, headings, paragraphs, table cells and columns apart. See "Known limits" in the README for the cases it still misses.
 - In a PDF with columns or a table, words side by side in different columns or cells could give a false result. They are now kept apart in most cases, when the gap between them is clearly wider than a space.
-- The second half of a divided word is no longer reported as a term when the word is divided with a soft hyphen or after one of these prefixes: de, dis, inter, mis, over, pre, re, sub, un. For example, `view` is not reported in `pre-` / `view`.
+- The second half of a divided word is no longer reported as a term when the word is divided with a soft hyphen character (U+00AD) or after one of these prefixes: de, dis, inter, mis, over, pre, re, sub, un. For example, `view` is not reported in `pre-` / `view`.
 
 ### Changed
 

@@ -15,10 +15,11 @@ _HYPHEN = "[-\u2010\u00ad]"
 # After a line-end hyphen, "view" in "pre-" / "view" is only the rest of a longer word.
 # In "pre-" / "and post-installation" the hyphen does not divide a word.
 _WRAP = r"[^\S\n]*\n[^\S\n]*"
-_JOINING_WORD = r"(?:and|as|nor|or|to)\b(?!-)"
+_PREFIX = r"\b(?:de|dis|inter|mis|over|pre|re|sub|un)"
+_JOINING_WORD = r"(?:and|as|but|nor|or|than|through|to|until|versus|vs)\b(?![-\u2010])"
 _SPLIT_PREFIX = re.compile(
     rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
-    rf"|\b(?:de|dis|inter|mis|over|pre|re|sub|un)[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
+    rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
     re.IGNORECASE,
 )
 REVIEW_REASON = "No usable AI decision for this item. Please review it manually."
@@ -76,7 +77,10 @@ def _term_pattern(term: str) -> re.Pattern:
     pattern = ""
     for part in re.findall(r"\s+|\S+", term):
         if part.isspace():
-            pattern += f"(?:{re.escape(part)}|{_WRAP})"
+            # A line break in a glossary cell counts as a space. The two choices never match
+            # the same text, which keeps the search fast.
+            space = " " if "\n" in part else re.escape(part)
+            pattern += f"(?:{space}|{_WRAP})"
             continue
         for i, char in enumerate(part):
             pattern += re.escape(char)
@@ -96,7 +100,10 @@ def _on_one_line(text: str) -> str:
     for line in text.splitlines():
         line = line.strip()
         divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
-        glue = "" if divided and not re.match(_JOINING_WORD, line, re.IGNORECASE) else " "
+        if divided and re.match(_JOINING_WORD, line, re.IGNORECASE):
+            # "pre-" / "and post-", but not "bi-" / "as"
+            divided = not re.search(rf"(?:{_PREFIX}|\d)[-\u2010]\Z", joined[-10:], re.IGNORECASE)
+        glue = "" if divided else " "
         joined += glue + line
     return joined.strip()
 

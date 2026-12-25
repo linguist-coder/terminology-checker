@@ -19,6 +19,8 @@ _MIN_FULL_LINE = 30
 
 def separate_paragraphs(text: str) -> str:
     """Add blank lines to plain text where a line break is not a wrap."""
+    text = re.sub("[\u2028\x0b\x85]", "\n", text)
+    text = re.sub("[\u2029\f]", "\n\n", text)
     out = []
     for block in re.split(r"\n[^\S\n]*\n", text):
         lines = block.split("\n")
@@ -116,30 +118,31 @@ def _page_lines(page, vertical) -> list[_Line]:
         cell_starts += [row[0]] + [b for a, b in zip(row, row[1:]) if b["x0"] - a["x1"] > height]
 
     lines = []
-    for row in rows:
+    for n, row in enumerate(rows):
         size = median(c["size"] for w in row for c in w["chars"])
         gaps = [b["x0"] - a["x1"] for a, b in zip(row, row[1:])]
-        # Two words in a narrow justified column can be far apart. Such a line starts and ends
-        # at the same positions as a longer line close by.
-        justified = len(row) == 2 and any(
-            len(other) > 2 and abs(other[0]["top"] - row[0]["top"]) < 5 * size
-            and abs(other[0]["x0"] - row[0]["x0"]) < 1 and abs(other[-1]["x1"] - row[-1]["x1"]) < 1
-            for other in rows
+        # Words in a narrow justified column can be far apart. The first word of the next line
+        # shows this: it would not fit on this line, even with normal spaces.
+        justified = any(
+            -1 < row[0]["x0"] - below[0]["x0"] < 3 * size
+            and 0 < below[0]["top"] - row[0]["top"] < 3 * size
+            and sum(w["x1"] - w["x0"] + 0.3 * size for w in [*row, below[0]]) - 0.3 * size
+            > row[-1]["x1"] - row[0]["x0"]
+            for below in rows[n + 1:n + 2]
         )
         parts = [[row[0]]]
         for i, (a, b, gap) in enumerate(zip(row, row[1:], gaps)):
             # Wide gaps are normal in a justified line, but there they are all about equal.
             others = gaps[:i] + gaps[i + 1:]
             wide = bool(others) and gap > 1.5 * size and gap > 2 * median(others)
-            # A gap that has nothing to compare with must be very wide, or the word must line up
-            # on the left with a row close by, but not on the right as in a justified column.
-            wide = wide or gap > 6 * size or not others and gap > 3 * size and any(
-                abs(w["x0"] - b["x0"]) < 1 < abs(w["x1"] - b["x1"])
-                and 3 < abs(w["top"] - b["top"]) < 5 * size
+            # If all gaps are equal or there is only one, it must be very wide, or the word must
+            # line up with a row close by.
+            wide = wide or not justified and (gap > 6 * size or gap > 3 * size and any(
+                abs(w["x0"] - b["x0"]) < 1 and 3 < abs(w["top"] - b["top"]) < 5 * size
                 for w in cell_starts
-            )
-            if justified or len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
-                wide = False  # the second case is the space after a bullet
+            ))
+            if len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
+                wide = False  # the space after a bullet
             # The gap must be cell padding. Inline code can have a box with vertical edges too.
             ruled = gap > size and any(
                 a["x1"] - 1 <= e["x0"] <= b["x0"] + 1 and e["top"] < a["bottom"] and e["bottom"] > a["top"]
