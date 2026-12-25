@@ -1,0 +1,518 @@
+[
+  {
+    "id": "01_ragged",
+    "file": "data/01_ragged.pdf",
+    "group": "find",
+    "terms": {
+      "prior to": 1
+    },
+    "why": "The instruction continues from 'prior' to 'to installing' on the next line of the same paragraph."
+  },
+  {
+    "id": "02_justified",
+    "file": "data/02_justified.pdf",
+    "group": "find",
+    "terms": {
+      "in order to": 1
+    },
+    "why": "The first two lines share both margins. 'In order to' introduces the purpose of pausing the queue."
+  },
+  {
+    "id": "03_after_first",
+    "file": "data/03_after_first.pdf",
+    "group": "find",
+    "terms": {
+      "as soon as": 1
+    },
+    "why": "The first 'as' ends the line and 'soon as' continues the same timing condition."
+  },
+  {
+    "id": "04_after_second",
+    "file": "data/04_after_second.pdf",
+    "group": "find",
+    "terms": {
+      "as soon as": 1
+    },
+    "why": "The second 'as' starts the next line and completes the timing condition."
+  },
+  {
+    "id": "05_three_lines",
+    "file": "data/05_three_lines.pdf",
+    "group": "find",
+    "terms": {
+      "as soon as": 1
+    },
+    "why": "The narrow note contains one instruction. Each of the three words falls on a different line."
+  },
+  {
+    "id": "06_utilise",
+    "file": "data/06_utilise.pdf",
+    "group": "find",
+    "terms": {
+      "utilise": 1
+    },
+    "why": "The verb after 'workstations' is 'utilise'. The hyphen marks where the word wraps."
+  },
+  {
+    "id": "07_utilise",
+    "file": "data/07_utilise.txt",
+    "group": "find",
+    "terms": {
+      "utilise": 1
+    },
+    "why": "Reading 'utili-' and 'se' together gives the single verb 'utilise'."
+  },
+  {
+    "id": "08_email",
+    "file": "data/08_email.pdf",
+    "group": "find",
+    "terms": {
+      "e-mail": 1
+    },
+    "why": "The registered address is an e-mail address. The hyphen belongs to the spelling even at the wrap."
+  },
+  {
+    "id": "09_email",
+    "file": "data/09_email.txt",
+    "group": "find",
+    "terms": {
+      "e-mail": 1
+    },
+    "why": "The line ends at the hyphen of 'e-mail', which remains part of the word."
+  },
+  {
+    "id": "10_hanging",
+    "file": "data/10_hanging.pdf",
+    "group": "find",
+    "terms": {
+      "log file": 1
+    },
+    "why": "The line beginning 'file' lines up with the text of step 1. Step 2 begins further down."
+  },
+  {
+    "id": "11_cell_wrap",
+    "file": "data/11_cell_wrap.pdf",
+    "group": "find",
+    "terms": {
+      "disk space": 1
+    },
+    "why": "The three lines in the notes cell describe a single check for available disk space. The adjacent ticket cell is empty."
+  },
+  {
+    "id": "12_first_indent",
+    "file": "data/12_first_indent.pdf",
+    "group": "find",
+    "terms": {
+      "prior to": 1
+    },
+    "why": "The opening line is indented. The next line returns to the left margin to complete the instruction."
+  },
+  {
+    "id": "13_lf",
+    "file": "data/13_lf.txt",
+    "group": "find",
+    "terms": {
+      "prior to": 1
+    },
+    "why": "The line ending at column 72 breaks 'prior to' within the wizard description."
+  },
+  {
+    "id": "14_crlf",
+    "file": "data/14_crlf.txt",
+    "group": "find",
+    "terms": {
+      "prior to": 1
+    },
+    "why": "The same 72-column wrap uses a Windows line ending. The sentence still contains one 'prior to'."
+  },
+  {
+    "id": "15_continuation",
+    "file": "data/15_continuation.txt",
+    "group": "find",
+    "terms": {
+      "as soon as": 1
+    },
+    "why": "The indented lines continue the explanation of when printing resumes."
+  },
+  {
+    "id": "16_shift_enter",
+    "file": "data/16_shift_enter.docx",
+    "group": "find",
+    "terms": {
+      "paper size": 1
+    },
+    "why": "A manual break separates 'paper' and 'size' within the sentence about checking the job."
+  },
+  {
+    "id": "17_small_print",
+    "file": "data/17_small_print.pdf",
+    "group": "find",
+    "terms": {
+      "network adapter": 1
+    },
+    "why": "The two smaller lines form one note about the adapter required for older models."
+  },
+  {
+    "id": "18_bold_inline",
+    "file": "data/18_bold_inline.pdf",
+    "group": "find",
+    "terms": {
+      "serial number": 1
+    },
+    "why": "Only the command name 'Details' is bold. The rest of the instruction continues through 'serial number'."
+  },
+  {
+    "id": "19_cell_wrap",
+    "file": "data/19_cell_wrap.docx",
+    "group": "find",
+    "terms": {
+      "print server": 1
+    },
+    "why": "The manual break falls inside the setup note in one cell. The reader is asked for a print server name."
+  },
+  {
+    "id": "20_list_wrap",
+    "file": "data/20_list_wrap.docx",
+    "group": "find",
+    "terms": {
+      "status code": 1
+    },
+    "why": "The first bullet asks for the status code. Its second line completes that instruction before the next bullet."
+  },
+  {
+    "id": "21_uppercase",
+    "file": "data/21_uppercase.pdf",
+    "group": "find",
+    "terms": {
+      "usb port": 1
+    },
+    "why": "The connector is a USB port. The uppercase acronym and the noun below it name one thing."
+  },
+  {
+    "id": "22_three_lines",
+    "file": "data/22_three_lines.txt",
+    "group": "find",
+    "terms": {
+      "as soon as": 1
+    },
+    "why": "The four short lines contain one sentence with 'as', 'soon' and 'as' on successive lines."
+  },
+  {
+    "id": "23_bullets",
+    "file": "data/23_bullets.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Device status and Code history are separately bulleted reports."
+  },
+  {
+    "id": "24_numbers",
+    "file": "data/24_numbers.pdf",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "Step 1 ends with the event log. 'In' introduces the location for step 2."
+  },
+  {
+    "id": "25_unmarked",
+    "file": "data/25_unmarked.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "The four widely spaced entries under Reports are individual report names, including Device status and Code history."
+  },
+  {
+    "id": "26_large_heading",
+    "file": "data/26_large_heading.pdf",
+    "group": "reject",
+    "terms": {
+      "control panel": 0
+    },
+    "why": "Access control is the large heading. 'Panel' modifies 'buttons' in the opening sentence."
+  },
+  {
+    "id": "27_bold_heading",
+    "file": "data/27_bold_heading.pdf",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The bold heading names the event log. The sentence below the gap starts with 'In the left pane'."
+  },
+  {
+    "id": "28_paragraph_gap",
+    "file": "data/28_paragraph_gap.pdf",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The paragraph gap separates the menu choice Activity log from a new instruction starting 'In the report window'."
+  },
+  {
+    "id": "29_paragraph_indent",
+    "file": "data/29_paragraph_indent.pdf",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "Both instructions have indented first lines. The return to that indent at 'In' begins a new paragraph despite the even line spacing."
+  },
+  {
+    "id": "30_ruled_rows",
+    "file": "data/30_ruled_rows.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "A horizontal rule separates Device status and Code history into two report rows."
+  },
+  {
+    "id": "31_unruled_rows",
+    "file": "data/31_unruled_rows.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "The Report name heading and alternating row shading identify two separate reports even without ruling lines."
+  },
+  {
+    "id": "32_adjacent_cells",
+    "file": "data/32_adjacent_cells.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Device status is the selected report. Code history is in the cell to its right under Related report."
+  },
+  {
+    "id": "33_columns",
+    "file": "data/33_columns.pdf",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The left column ends with the Event log menu choice. 'In Settings' belongs to the separate Notifications column."
+  },
+  {
+    "id": "34_footer",
+    "file": "data/34_footer.pdf",
+    "group": "reject",
+    "terms": {
+      "access point": 0
+    },
+    "why": "Network access ends the menu path. 'Point' begins the guide title in the footer below the rule."
+  },
+  {
+    "id": "35_next_header",
+    "file": "data/35_next_header.pdf",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Device status ends the page body. Code reference is the running header on the following page."
+  },
+  {
+    "id": "36_bullets",
+    "file": "data/36_bullets.txt",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Each dash introduces a different report in the list."
+  },
+  {
+    "id": "37_heading",
+    "file": "data/37_heading.txt",
+    "group": "reject",
+    "terms": {
+      "control panel": 0
+    },
+    "why": "The all-capitals line names the Access control section. The body starts with 'Panel buttons'."
+  },
+  {
+    "id": "38_blank_line",
+    "file": "data/38_blank_line.txt",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The blank line separates the instruction to open a log from the next instruction about the report window."
+  },
+  {
+    "id": "39_fields",
+    "file": "data/39_fields.txt",
+    "group": "reject",
+    "terms": {
+      "wireless network": 0
+    },
+    "why": "Wireless is the connection type. Network starts the separate field label 'Network name'."
+  },
+  {
+    "id": "40_preview",
+    "file": "data/40_preview.pdf",
+    "group": "reject",
+    "terms": {
+      "view": 0
+    },
+    "why": "The noun is 'preview'. The line-end hyphen divides that word, so 'view' has no independent occurrence."
+  },
+  {
+    "id": "41_reuse",
+    "file": "data/41_reuse.txt",
+    "group": "reject",
+    "terms": {
+      "use": 0
+    },
+    "why": "The verb means to use the carton again. Whether spelled 'reuse' or 're-use', it is one verb and 'use' is only a component."
+  },
+  {
+    "id": "42_paragraphs",
+    "file": "data/42_paragraphs.docx",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The first paragraph ends with the activity log. The second starts with a location, 'In the report window'."
+  },
+  {
+    "id": "43_items",
+    "file": "data/43_items.docx",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Device status and Code history occupy different list items."
+  },
+  {
+    "id": "44_cells",
+    "file": "data/44_cells.docx",
+    "group": "reject",
+    "terms": {
+      "status code": 0
+    },
+    "why": "Each report title occupies its own table cell in a different row."
+  },
+  {
+    "id": "45_sentences",
+    "file": "data/45_sentences.pdf",
+    "group": "reject",
+    "terms": {
+      "prior to": 0
+    },
+    "why": "The period closes the statement about when the restore point was created. 'To' starts a new sentence."
+  },
+  {
+    "id": "46_numbers",
+    "file": "data/46_numbers.txt",
+    "group": "reject",
+    "terms": {
+      "log in": 0
+    },
+    "why": "The numbered steps separate the name of the log from the phrase 'In Settings'."
+  },
+  {
+    "id": "47_preview",
+    "file": "data/47_preview.txt",
+    "group": "reject",
+    "terms": {
+      "view": 0
+    },
+    "why": "The split noun is 'preview'. Its second part is not a standalone word here."
+  },
+  {
+    "id": "48_reuse",
+    "file": "data/48_reuse.pdf",
+    "group": "reject",
+    "terms": {
+      "use": 0
+    },
+    "why": "The prefix 're-' belongs to the verb on the next line. The compound 're-use' gives no standalone 'use'."
+  },
+  {
+    "id": "49_middle",
+    "file": "data/49_middle.pdf",
+    "group": "count",
+    "terms": {
+      "serial number": 1
+    },
+    "why": "The phrase appears intact on the middle line. The surrounding lines continue the sentence without repeating it."
+  },
+  {
+    "id": "50_mixed",
+    "file": "data/50_mixed.pdf",
+    "group": "count",
+    "terms": {
+      "paper size": 2
+    },
+    "why": "One mention fits on the first line and another spans the second and third lines."
+  },
+  {
+    "id": "51_boundary",
+    "file": "data/51_boundary.pdf",
+    "group": "count",
+    "terms": {
+      "event log": 2
+    },
+    "why": "The first paragraph ends with one mention. The next paragraph starts with another."
+  },
+  {
+    "id": "52_mixed",
+    "file": "data/52_mixed.txt",
+    "group": "count",
+    "terms": {
+      "print server": 2
+    },
+    "why": "The offline print server and the alternative print server account for one intact and one wrapped mention."
+  },
+  {
+    "id": "53_mixed",
+    "file": "data/53_mixed.docx",
+    "group": "count",
+    "terms": {
+      "serial number": 2
+    },
+    "why": "The box and the unit each have a serial number. Only the second mention crosses the manual break."
+  },
+  {
+    "id": "54_hyphens",
+    "file": "data/54_hyphens.txt",
+    "group": "count",
+    "terms": {
+      "e-mail": 2
+    },
+    "why": "One intact 'e-mail' describes the address and one wrapped 'e-mail' describes the confirmation."
+  },
+  {
+    "id": "55_three_hits",
+    "file": "data/55_three_hits.pdf",
+    "group": "count",
+    "terms": {
+      "paper tray": 3
+    },
+    "why": "The standard tray and the tray model each have a wrapped mention. The second tray is mentioned on one line between them."
+  },
+  {
+    "id": "56_labels",
+    "file": "data/56_labels.txt",
+    "group": "undecidable",
+    "terms": null,
+    "why": "For 'status code', the text could be a wrapped title 'Device status code history' or two report names, 'Device status' and 'Code history'. There are no markers or context."
+  },
+  {
+    "id": "57_labels",
+    "file": "data/57_labels.pdf",
+    "group": "undecidable",
+    "terms": null,
+    "why": "For 'paper tray', the lines could name one setting, 'Default paper tray size', or separate settings for default paper and tray size. The typography and spacing allow both readings."
+  },
+  {
+    "id": "58_spelling",
+    "file": "data/58_spelling.txt",
+    "group": "undecidable",
+    "terms": null,
+    "why": "For 're-create', the sentence makes sense with either 'recreate' divided for the wrap or 're-create' with a permanent hyphen. There is no unbroken example to establish the spelling."
+  }
+]

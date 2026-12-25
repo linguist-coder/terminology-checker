@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Terms split by a line wrap were missed, for example `prior` at the end of a line and `to` at the start of the next, or `utili-` / `se`. The checker now finds most of them in PDF, Word and text files. In PDF files it uses positions, font sizes and ruled lines to keep list items, headings, paragraphs, table cells and columns apart. See "Known limits" in the README for the cases it still misses.
+- In a PDF with columns or a table, words side by side in different columns or cells could give a false result. They are now kept apart when there is a wide gap or a ruled line between them.
+- The second half of a divided word is no longer reported as a term after a common prefix such as `pre-` or `re-`. For example, `view` is not reported in `pre-` / `view`.
+
+### Changed
+
+- The context shown for each result is now always one line. Where a hyphen ended a line, it stays visible, as in `utili-se`.
+
+The sample documents still give 16 results.
+
 ## 2026-12-25
 
 ### Fixed

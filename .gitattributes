@@ -1,0 +1,2 @@
+# Test documents must keep their exact bytes, including CRLF line ends.
+tests/linebreaks/*/data/* -text

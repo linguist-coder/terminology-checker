@@ -1,0 +1,2 @@
+The log file for the current job and the log file for the previous
+job are kept in separate folders.

@@ -4,6 +4,8 @@ import csv
 from pathlib import Path
 from dataclasses import dataclass
 
+from .layout import pdf_page_text, separate_paragraphs
+
 
 @dataclass
 class GlossaryEntry:
@@ -13,6 +15,7 @@ class GlossaryEntry:
 
 
 def extract_text(file_path: str | Path) -> str:
+    """Return the text. A single newline is a line wrap, a blank line is a real break."""
     path = Path(file_path)
     suffix = path.suffix.lower()
 
@@ -23,7 +26,7 @@ def extract_text(file_path: str | Path) -> str:
     elif suffix == ".doc":
         raise ValueError("The old .doc format is not supported. Save the file as .docx in Word and try again.")
     elif suffix == ".txt":
-        return path.read_text(encoding="utf-8")
+        return separate_paragraphs(path.read_text(encoding="utf-8"))
     else:
         raise ValueError(f"Unsupported file type: {suffix}")
 
@@ -34,10 +37,10 @@ def _extract_pdf(path: Path) -> str:
     pages = []
     with pdfplumber.open(path) as pdf:
         for page in pdf.pages:
-            text = page.extract_text()
+            text = pdf_page_text(page)
             if text:
                 pages.append(text)
-    return "\n".join(pages)
+    return "\n\n".join(pages)
 
 
 def _extract_docx(path: Path) -> str:
@@ -47,7 +50,7 @@ def _extract_docx(path: Path) -> str:
     doc = Document(path)
     paragraphs = (Paragraph(p, doc).text for p in _iter_docx_paragraphs(doc.element.body))
     # A blank line keeps paragraphs and table cells apart when text is split into sentences.
-    return "\n\n".join(text for text in paragraphs if text.strip())
+    return "\n\n".join(separate_paragraphs(text) for text in paragraphs if text.strip())
 
 
 def _iter_docx_paragraphs(container):

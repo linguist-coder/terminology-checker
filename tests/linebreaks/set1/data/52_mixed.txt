@@ -1,0 +1,2 @@
+If the print server is offline, select another print
+server from the list of available devices.

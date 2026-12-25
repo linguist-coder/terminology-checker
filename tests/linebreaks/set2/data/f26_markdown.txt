@@ -1,0 +1,5 @@
+## Export settings
+
+- Select a destination folder and choose a file
+  format from the drop-down list.
+- Click **Export** to save the report.

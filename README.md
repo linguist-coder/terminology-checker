@@ -77,7 +77,10 @@ Save old `.doc` files as `.docx` first.
 
 ### Known limits
 
-- A term of two or more words is missed if a line break splits it. This mostly affects PDF files.
+- A term split by a line wrap is found, also when a hyphen divides a word. It is still missed when:
+  - the split falls between two pages or two columns
+  - the next line starts with a capital letter or a digit and the layout does not show that the text goes on, for example in a short caption or in centered text
+- Different list items, headings, paragraphs and table cells are kept apart. Without clear spacing or ruled lines, two of them can still be joined and give a false result, mostly when the second one starts in lower case.
 - A term is usually missed when a Japanese or Chinese character comes directly before or after it.
 
 ## Glossary Format
@@ -127,7 +130,7 @@ python data/create_sample_docx.py
 Document (PDF / DOCX / TXT)
         │
         ▼
-  Text extraction
+  Text extraction              ← tells line wraps from real breaks
   (pdfplumber / python-docx)
         │
         ▼
@@ -151,6 +154,8 @@ python -m unittest discover
 ```
 
 The tests use a stub in place of the Claude API, so they need no API key.
+
+`tests/linebreaks` holds small documents with line breaks inside and between terms. Only the scripts that made them need `pip install fpdf2`.
 
 ## Tech Stack
 

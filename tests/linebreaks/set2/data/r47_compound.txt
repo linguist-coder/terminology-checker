@@ -1,0 +1,2 @@
+The setup program installs the network-
+printer driver on every workstation.

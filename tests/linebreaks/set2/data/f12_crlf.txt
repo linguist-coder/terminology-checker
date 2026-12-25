@@ -1,0 +1,3 @@
+After changing the network address, make a note of the current default
+    gateway and confirm that the workstation can still reach the shared
+    folder on the server.

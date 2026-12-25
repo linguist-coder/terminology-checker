@@ -1,0 +1,2 @@
+The new driver lets both workstations utili-
+se the same network connection.

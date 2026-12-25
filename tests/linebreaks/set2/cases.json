@@ -1,0 +1,544 @@
+[
+  {
+    "id": "f01_ragged",
+    "file": "data/f01_ragged.pdf",
+    "group": "find",
+    "terms": {
+      "automatic document feeder": 1
+    },
+    "why": "The instruction to load the stack runs from automatic to document feeder across a ragged right margin."
+  },
+  {
+    "id": "f02_justified",
+    "file": "data/f02_justified.pdf",
+    "group": "find",
+    "terms": {
+      "automatic document feeder": 1
+    },
+    "why": "The widely spaced first line ends with automatic document. Feeder completes the same input source on the next line."
+  },
+  {
+    "id": "f03_three_lines",
+    "file": "data/f03_three_lines.pdf",
+    "group": "find",
+    "terms": {
+      "automatic document feeder": 1
+    },
+    "why": "All three words name one input source in a narrow cell, with each word on its own line."
+  },
+  {
+    "id": "f04_utilise",
+    "file": "data/f04_utilise.pdf",
+    "group": "find",
+    "terms": {
+      "utilise": 1
+    },
+    "why": "The driver can utilise the cache. The hyphen after utili only marks the wrap."
+  },
+  {
+    "id": "f05_utilise",
+    "file": "data/f05_utilise.txt",
+    "group": "find",
+    "terms": {
+      "utilise": 1
+    },
+    "why": "The two pieces utili- and se spell the verb utilise in this installation instruction."
+  },
+  {
+    "id": "f06_email",
+    "file": "data/f06_email.pdf",
+    "group": "find",
+    "terms": {
+      "e-mail": 1
+    },
+    "why": "The directory entry is an e-mail address. The hyphen belongs in the spelling even when the line ends there."
+  },
+  {
+    "id": "f07_email",
+    "file": "data/f07_email.txt",
+    "group": "find",
+    "terms": {
+      "e-mail": 1
+    },
+    "why": "The notification is sent by e-mail, with the permanent hyphen at the wrap."
+  },
+  {
+    "id": "f08_hanging",
+    "file": "data/f08_hanging.pdf",
+    "group": "find",
+    "terms": {
+      "prior to": 1
+    },
+    "why": "The continuation beginning with to aligns with the text of the first bullet and completes its timing instruction."
+  },
+  {
+    "id": "f09_single_cell",
+    "file": "data/f09_single_cell.pdf",
+    "group": "find",
+    "terms": {
+      "factory settings": 1
+    },
+    "why": "Factory and settings describe what the reset restores. Both lines belong to the Effect cell, with no other text beside the continuation."
+  },
+  {
+    "id": "f10_first_indent",
+    "file": "data/f10_first_indent.pdf",
+    "group": "find",
+    "terms": {
+      "Start Menu": 1
+    },
+    "why": "The indented opening line and the flush continuation name the Start Menu in one instruction."
+  },
+  {
+    "id": "f11_lf",
+    "file": "data/f11_lf.txt",
+    "group": "find",
+    "terms": {
+      "default printer": 1
+    },
+    "why": "The indented continuation identifies the default printer in a single hard-wrapped LF paragraph."
+  },
+  {
+    "id": "f12_crlf",
+    "file": "data/f12_crlf.txt",
+    "group": "find",
+    "terms": {
+      "default gateway": 1
+    },
+    "why": "Gateway completes the name of the network setting on the indented second line of the CRLF paragraph."
+  },
+  {
+    "id": "f13_manual",
+    "file": "data/f13_manual.docx",
+    "group": "find",
+    "terms": {
+      "power supply": 1
+    },
+    "why": "The manual break falls inside the name of the external power supply in one sentence."
+  },
+  {
+    "id": "f14_caption",
+    "file": "data/f14_caption.pdf",
+    "group": "find",
+    "terms": {
+      "USB Port": 1
+    },
+    "why": "The smaller caption under the connector drawing identifies a single USB Port over two lines."
+  },
+  {
+    "id": "f15_mid_bold",
+    "file": "data/f15_mid_bold.pdf",
+    "group": "find",
+    "terms": {
+      "serial number": 1
+    },
+    "why": "Details is a bold button label in the middle of the instruction. The object being displayed is the serial number."
+  },
+  {
+    "id": "f16_parallel",
+    "file": "data/f16_parallel.pdf",
+    "group": "find",
+    "terms": {
+      "print queue": 2
+    },
+    "why": "Each column contains its own instruction about a print queue. Both phrases wrap at the same height."
+  },
+  {
+    "id": "f17_three_cells",
+    "file": "data/f17_three_cells.pdf",
+    "group": "find",
+    "terms": {
+      "access point": 1,
+      "serial number": 1,
+      "power cable": 1
+    },
+    "why": "Each of the three cells has its own three-line instruction. Reading down each cell gives one complete phrase."
+  },
+  {
+    "id": "f18_digit",
+    "file": "data/f18_digit.pdf",
+    "group": "find",
+    "terms": {
+      "Windows 11": 1
+    },
+    "why": "The initial digits on the second line are the version of Windows supported by the driver."
+  },
+  {
+    "id": "f19_double",
+    "file": "data/f19_double.pdf",
+    "group": "find",
+    "terms": {
+      "default gateway": 1
+    },
+    "why": "All four lines have the same double spacing and describe copying a single gateway value."
+  },
+  {
+    "id": "f20_one_half",
+    "file": "data/f20_one_half.pdf",
+    "group": "find",
+    "terms": {
+      "control panel": 1
+    },
+    "why": "The supply icon is on the control panel. The whole instruction uses one-and-a-half line spacing."
+  },
+  {
+    "id": "f21_after_list",
+    "file": "data/f21_after_list.pdf",
+    "group": "find",
+    "terms": {
+      "log file": 1
+    },
+    "why": "The paragraph following the bullets asks the reader to attach one log file. Its two lines share the body margin."
+  },
+  {
+    "id": "f22_run_in",
+    "file": "data/f22_run_in.pdf",
+    "group": "find",
+    "terms": {
+      "support team": 1
+    },
+    "why": "The bold run-in heading introduces a sentence in regular type. Support and team name the same group within that sentence."
+  },
+  {
+    "id": "f23_centered",
+    "file": "data/f23_centered.pdf",
+    "group": "find",
+    "terms": {
+      "Quick Start Guide": 1
+    },
+    "why": "The two centered lines form one instruction naming the Quick Start Guide."
+  },
+  {
+    "id": "f24_box",
+    "file": "data/f24_box.pdf",
+    "group": "find",
+    "terms": {
+      "backup copy": 1
+    },
+    "why": "The boxed note describes the copy created by the wizard in one continuous sentence."
+  },
+  {
+    "id": "f25_underlined",
+    "file": "data/f25_underlined.pdf",
+    "group": "find",
+    "terms": {
+      "Device Manager": 1
+    },
+    "why": "The underlined words on adjacent lines form one application name."
+  },
+  {
+    "id": "f26_markdown",
+    "file": "data/f26_markdown.txt",
+    "group": "find",
+    "terms": {
+      "file format": 1
+    },
+    "why": "The indented continuation belongs to the first Markdown bullet and completes the choice of file format."
+  },
+  {
+    "id": "f27_word_cell",
+    "file": "data/f27_word_cell.docx",
+    "group": "find",
+    "terms": {
+      "long edge": 1
+    },
+    "why": "The manual break is inside one duplex instruction in the Action cell. Bold emphasis on edge leaves the phrase intact."
+  },
+  {
+    "id": "r28_bullets",
+    "file": "data/r28_bullets.pdf",
+    "group": "reject",
+    "terms": {
+      "output tray": 0
+    },
+    "why": "Audio output and Tray selection have separate bullet marks and name different options."
+  },
+  {
+    "id": "r29_numbered",
+    "file": "data/r29_numbered.pdf",
+    "group": "reject",
+    "terms": {
+      "print quality": 0
+    },
+    "why": "Test print is item 1 and Quality settings is item 2. The numbers separate the labels."
+  },
+  {
+    "id": "r30_spaced_items",
+    "file": "data/r30_spaced_items.pdf",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "The large regular gaps separate four category labels, including Local network and Printer preferences."
+  },
+  {
+    "id": "r31_large_heading",
+    "file": "data/r31_large_heading.pdf",
+    "group": "reject",
+    "terms": {
+      "control panel": 0
+    },
+    "why": "Control closes the large Access Control heading. Panel begins the sentence about locked buttons."
+  },
+  {
+    "id": "r32_bold_heading",
+    "file": "data/r32_bold_heading.pdf",
+    "group": "reject",
+    "terms": {
+      "backup copy": 0
+    },
+    "why": "Daily Backup is a bold section title. After the gap, Copy is the verb of a new instruction."
+  },
+  {
+    "id": "r33_para_gap",
+    "file": "data/r33_para_gap.pdf",
+    "group": "reject",
+    "terms": {
+      "default gateway": 0
+    },
+    "why": "By default completes the routing statement. The extra space separates a new paragraph about gateway addresses."
+  },
+  {
+    "id": "r34_para_indent",
+    "file": "data/r34_para_indent.pdf",
+    "group": "reject",
+    "terms": {
+      "operation mode": 0
+    },
+    "why": "The first-line indent repeats at Mode with unchanged line spacing. Normal operation ends the first statement and Mode changes begins the next."
+  },
+  {
+    "id": "r35_ruled",
+    "file": "data/r35_ruled.pdf",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "The row divider and separate defaults distinguish network and printer as two lower-case parameter names."
+  },
+  {
+    "id": "r36_unruled",
+    "file": "data/r36_unruled.pdf",
+    "group": "reject",
+    "terms": {
+      "status report": 0
+    },
+    "why": "The aligned values Complete and PDF show that Job status and Report format are separate rows even without rules."
+  },
+  {
+    "id": "r37_side_cells",
+    "file": "data/r37_side_cells.pdf",
+    "group": "reject",
+    "terms": {
+      "print quality": 0
+    },
+    "why": "Test print is the action. Quality assurance sits lower in the adjacent category cell across a vertical rule."
+  },
+  {
+    "id": "r38_cross_column",
+    "file": "data/r38_cross_column.pdf",
+    "group": "reject",
+    "terms": {
+      "print queue": 0
+    },
+    "why": "Print continues with and enter in the left column. Queue continues open the in the right column on the next baseline."
+  },
+  {
+    "id": "r39_footer",
+    "file": "data/r39_footer.pdf",
+    "group": "reject",
+    "terms": {
+      "print quality": 0
+    },
+    "why": "Print is the last button name in the page body. Quality begins the handbook title below the footer rule."
+  },
+  {
+    "id": "r40_header",
+    "file": "data/r40_header.pdf",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "Network ends a setting selection on the first page. Printer begins the running header of the following page."
+  },
+  {
+    "id": "r41_list",
+    "file": "data/r41_list.txt",
+    "group": "reject",
+    "terms": {
+      "print queue": 0
+    },
+    "why": "The separate dash markers introduce Secure print and Queue management as distinct options."
+  },
+  {
+    "id": "r42_heading",
+    "file": "data/r42_heading.txt",
+    "group": "reject",
+    "terms": {
+      "access point": 0
+    },
+    "why": "The Markdown heading ends with Access. Point is an imperative verb in the body instruction."
+  },
+  {
+    "id": "r43_blank",
+    "file": "data/r43_blank.txt",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "The blank line separates a statement about a local network from a new paragraph about printer settings."
+  },
+  {
+    "id": "r44_keys",
+    "file": "data/r44_keys.txt",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "Network is the value of Connection and Printer is the next field name."
+  },
+  {
+    "id": "r45_preview",
+    "file": "data/r45_preview.txt",
+    "group": "reject",
+    "terms": {
+      "view": 0
+    },
+    "why": "The instruction is to preview each page. View is only the last part of the verb preview."
+  },
+  {
+    "id": "r46_reuse",
+    "file": "data/r46_reuse.pdf",
+    "group": "reject",
+    "terms": {
+      "use": 0
+    },
+    "why": "The instruction means to use the sheets again. In re-use the prefix and base form one verb, so use has no independent occurrence."
+  },
+  {
+    "id": "r47_compound",
+    "file": "data/r47_compound.txt",
+    "group": "reject",
+    "terms": {
+      "printer": 0
+    },
+    "why": "Network-printer is a single hyphenated modifier of driver. For whole-word counting, printer inside this compound is not a standalone word."
+  },
+  {
+    "id": "r48_word_paras",
+    "file": "data/r48_word_paras.docx",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "Network is the connection type in one paragraph. Printer starts a separate paragraph about names."
+  },
+  {
+    "id": "r49_word_list",
+    "file": "data/r49_word_list.docx",
+    "group": "reject",
+    "terms": {
+      "output tray": 0
+    },
+    "why": "Word displays Audio output and Tray selection as different bulleted items."
+  },
+  {
+    "id": "r50_word_cells",
+    "file": "data/r50_word_cells.docx",
+    "group": "reject",
+    "terms": {
+      "status report": 0
+    },
+    "why": "Job status and Report format are labels in separate cells of the same column."
+  },
+  {
+    "id": "r51_sentence",
+    "file": "data/r51_sentence.pdf",
+    "group": "reject",
+    "terms": {
+      "prior to": 0
+    },
+    "why": "The period after prior ends the statement about the backup. To opens a new instruction."
+  },
+  {
+    "id": "r52_section",
+    "file": "data/r52_section.pdf",
+    "group": "reject",
+    "terms": {
+      "setup time": 0
+    },
+    "why": "Setup ends the numbered section heading. Time begins the body sentence about estimates."
+  },
+  {
+    "id": "r53_list_exit",
+    "file": "data/r53_list_exit.pdf",
+    "group": "reject",
+    "terms": {
+      "network printer": 0
+    },
+    "why": "Local network is the last bullet. Printer starts an unbulleted paragraph back at the body margin."
+  },
+  {
+    "id": "r54_caption_exit",
+    "file": "data/r54_caption_exit.pdf",
+    "group": "reject",
+    "terms": {
+      "panel buttons": 0
+    },
+    "why": "Rear panel labels the drawing in an italic caption. Buttons starts a separate body paragraph about the front of the unit."
+  },
+  {
+    "id": "c55_unsplit",
+    "file": "data/c55_unsplit.pdf",
+    "group": "count",
+    "terms": {
+      "print queue": 1
+    },
+    "why": "The phrase appears once, entirely on the middle line of the paragraph."
+  },
+  {
+    "id": "c56_mixed",
+    "file": "data/c56_mixed.pdf",
+    "group": "count",
+    "terms": {
+      "Start Menu": 2
+    },
+    "why": "The first instruction names the Start Menu on one line. A second reference wraps between Start and Menu."
+  },
+  {
+    "id": "c57_two_paras",
+    "file": "data/c57_two_paras.pdf",
+    "group": "count",
+    "terms": {
+      "default gateway": 2
+    },
+    "why": "One occurrence closes the first paragraph and another opens the next in different capitalization."
+  },
+  {
+    "id": "c58_repeated",
+    "file": "data/c58_repeated.txt",
+    "group": "count",
+    "terms": {
+      "log file": 2
+    },
+    "why": "The first line mentions the current and previous log files separately, using the singular phrase twice."
+  },
+  {
+    "id": "u59_labels",
+    "file": "data/u59_labels.pdf",
+    "group": "undecidable",
+    "terms": {
+      "network printer": null
+    },
+    "why": "The two plain lines could be a wrapped Network Printer label or two independent settings called Network and Printer. No surrounding layout distinguishes them."
+  },
+  {
+    "id": "u60_recover",
+    "file": "data/u60_recover.txt",
+    "group": "undecidable",
+    "terms": {
+      "recover": null
+    },
+    "why": "The team might recover the device or re-cover it with a protective covering. The line-end hyphen and the service date leave both readings open."
+  }
+]

@@ -1,0 +1,3 @@
+Connection: Network
+Printer: Lobby
+Mode: Duplex

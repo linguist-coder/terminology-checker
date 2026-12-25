@@ -1,0 +1,3 @@
+The device accepts connections only from the local network
+
+Printer settings can be changed by the owner of each queue

@@ -1,0 +1,3 @@
+For recent events, open the activity log
+
+In the report window, select a date to filter the results

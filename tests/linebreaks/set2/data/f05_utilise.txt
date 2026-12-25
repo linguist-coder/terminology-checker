@@ -1,0 +1,2 @@
+During an unattended installation, the setup program can utili-
+se the settings stored in the response file.

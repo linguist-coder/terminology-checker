@@ -1,0 +1,4 @@
+Available options
+- Secure print
+- Queue management
+- Automatic updates

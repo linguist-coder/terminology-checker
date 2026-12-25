@@ -1,0 +1,2 @@
+The setup wizard checks the amount of free space on the local disk prior
+to copying any files. If space is low, the wizard displays a warning.

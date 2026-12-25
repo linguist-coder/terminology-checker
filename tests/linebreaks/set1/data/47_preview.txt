@@ -1,0 +1,2 @@
+Select the file to display a print pre-
+view before sending it to the printer.

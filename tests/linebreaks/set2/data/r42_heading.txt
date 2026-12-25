@@ -1,0 +1,2 @@
+## Remote Access
+Point the browser at the address shown on the display.

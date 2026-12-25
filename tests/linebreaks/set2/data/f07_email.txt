@@ -1,0 +1,2 @@
+When a job fails, the print server sends an e-
+mail notification to the queue owner.

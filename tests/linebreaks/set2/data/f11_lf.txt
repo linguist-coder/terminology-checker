@@ -1,0 +1,3 @@
+Once the installation is complete, open the settings for the default
+    printer and check that the paper size matches the stock loaded in
+    the main tray.
