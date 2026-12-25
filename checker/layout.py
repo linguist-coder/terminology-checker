@@ -11,7 +11,7 @@ from statistics import median
 
 _LIST_MARKER = re.compile(r"\s*(?:[-*+•◦‣▪●○■□–—·]|\(?(?:\d{1,3}|[A-Za-z])[.)])\s+\S")
 _FIELD = re.compile(r"\s*\w[\w /-]{0,40}:(?:\s|$)")
-_BROKEN_WORD = re.compile(r"[^\W\d_][-\u2010\u00ad]\s*$")
+_BROKEN_WORD = re.compile(r"[^\W_][-\u2010\u00ad]\s*$")
 
 # A line shorter than this is more likely a label or heading than a full line of text.
 _MIN_FULL_LINE = 30
@@ -36,13 +36,17 @@ def separate_paragraphs(text: str) -> str:
 
 def _reads_on(prev: str, line: str, prev_is_full: bool) -> bool:
     """Judge from the wording whether `line` continues the text of `prev`."""
-    if _LIST_MARKER.match(line) or prev.lstrip().startswith("#"):
+    if prev.lstrip().startswith("#"):
+        return False
+    if _BROKEN_WORD.search(prev) and line.lstrip()[:1].isalnum():
+        return True  # "USB-" / "C. Then" is not a list item
+    if _LIST_MARKER.match(line):
         return False
     if _FIELD.match(prev) and _FIELD.match(line):
         return False
     # A new item or sentence rarely starts in lower case. Before a capital or a digit,
     # the previous line must be so full that the next word did not fit.
-    return line.lstrip()[:1].islower() or bool(_BROKEN_WORD.search(prev)) or prev_is_full
+    return line.lstrip()[:1].islower() or prev_is_full
 
 
 @dataclass
@@ -57,13 +61,17 @@ class _Line:
     size: float
     sizes: set
     bold: bool
+    drawn_bullet: bool = False
 
 
 def pdf_page_text(page) -> str:
     """Text of a pdfplumber page, with a blank line between separate blocks of text."""
     vertical = [e for e in page.edges if e["orientation"] == "v"]
-    horizontal = [e for e in page.edges if e["orientation"] == "h"]
+    rules = _horizontal_rules(page, vertical)
     lines = _page_lines(page, vertical)
+    shapes = [*page.curves, *page.rects, *page.images]
+    for line in lines:
+        line.drawn_bullet = any(_is_bullet(shape, line) for shape in shapes)
 
     above, below = {}, {}
     for i, line in enumerate(lines):
@@ -84,7 +92,7 @@ def pdf_page_text(page) -> str:
     for i, line in enumerate(lines):
         j = above.get(i)
         if j is not None and below[j] == i and _is_wrap(
-            lines, block_of[j], i, below.get(i), horizontal
+            lines, block_of[j], i, below.get(i), rules
         ):
             block_of[i] = block_of[j]
             block_of[i].append(i)
@@ -97,16 +105,30 @@ def pdf_page_text(page) -> str:
 def _page_lines(page, vertical) -> list[_Line]:
     from pdfplumber.utils import cluster_objects
 
-    lines = []
-    for row in cluster_objects(page.extract_words(return_chars=True), "top", 3):
+    rows = cluster_objects(page.extract_words(return_chars=True), "top", 3)
+    cell_starts = []
+    for row in rows:
         row.sort(key=lambda w: w["x0"])
+        height = row[0]["bottom"] - row[0]["top"]
+        cell_starts += [row[0]] + [b for a, b in zip(row, row[1:]) if b["x0"] - a["x1"] > height]
+
+    lines = []
+    for row in rows:
         size = median(c["size"] for w in row for c in w["chars"])
         gaps = [b["x0"] - a["x1"] for a, b in zip(row, row[1:])]
         parts = [[row[0]]]
         for i, (a, b, gap) in enumerate(zip(row, row[1:], gaps)):
             # Wide gaps are normal in a justified line, but there they are all about equal.
             others = gaps[:i] + gaps[i + 1:]
-            wide = gap > 1.5 * size and gap > 2 * median(others) if others else gap > 3 * size
+            wide = bool(others) and gap > 1.5 * size and gap > 2 * median(others)
+            # Two words in a narrow justified column can also be far apart, so a gap that has
+            # nothing to compare with must be very wide or line up with a row close by.
+            wide = wide or gap > 6 * size or gap > 3 * size and any(
+                abs(w["x0"] - b["x0"]) < 1 and 3 < abs(w["top"] - b["top"]) < 5 * size
+                for w in cell_starts
+            )
+            if len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
+                wide = False  # the space after a bullet
             # The gap must be cell padding. Inline code can have a box with vertical edges too.
             ruled = gap > size and any(
                 a["x1"] - 1 <= e["x0"] <= b["x0"] + 1 and e["top"] < a["bottom"] and e["bottom"] > a["top"]
@@ -134,6 +156,37 @@ def _make_line(words) -> _Line:
     )
 
 
+def _horizontal_rules(page, vertical) -> list[tuple]:
+    """Horizontal lines as (x0, x1, y, boxed). Pieces drawn end to end become one line."""
+    rules = []
+    edges = [e for e in page.edges if e["orientation"] == "h"]
+    for e in sorted(edges, key=lambda e: (round(e["top"]), e["x0"])):
+        if rules and abs(e["top"] - rules[-1][2]) < 1 and e["x0"] <= rules[-1][1] + 1:
+            x0, x1, y = rules[-1]
+            rules[-1] = (x0, max(x1, e["x1"]), y)
+        else:
+            rules.append((e["x0"], e["x1"], e["top"]))
+    # An underline can be a thin rectangle, so only taller sides make a table cell.
+    sides = [v for v in vertical if v["bottom"] - v["top"] > 5]
+    return [
+        (x0, x1, y, all(
+            any(abs(v["x0"] - x) < 1.5 and v["top"] - 1.5 < y < v["bottom"] + 1.5 for v in sides)
+            for x in (x0, x1)
+        ))
+        for x0, x1, y in rules
+    ]
+
+
+def _is_bullet(shape, line: _Line) -> bool:
+    """True for a small dot, square or picture just to the left of the line."""
+    width, height = shape["x1"] - shape["x0"], shape["bottom"] - shape["top"]
+    return (
+        0.1 * line.size < min(width, height) and max(width, height) < line.size
+        and -1 < line.x0 - shape["x1"] < 3 * line.size
+        and line.top < (shape["top"] + shape["bottom"]) / 2 < line.bottom
+    )
+
+
 def _same_size(a: _Line, b: _Line) -> bool:
     """True if the lines share a font size. Inline code can make one line differ on average."""
     return any(abs(x - y) <= 0.08 * x for x in a.sizes for y in b.sizes)
@@ -143,13 +196,13 @@ def _overlap(a: _Line, b: _Line) -> float:
     return max(0.0, min(a.x1, b.x1) - max(a.x0, b.x0))
 
 
-def _is_wrap(lines, block, i, following, horizontal) -> bool:
+def _is_wrap(lines, block, i, following, rules) -> bool:
     """Judge from the layout whether line `i` continues `block`, the text right above it."""
     prev, line = lines[block[-1]], lines[i]
     leading = line.bottom - prev.bottom
     size = max(prev.size, line.size)
 
-    if not _same_size(prev, line) or leading > 3 * size:
+    if line.drawn_bullet or not _same_size(prev, line) or leading > 3 * size:
         return False
     # The space above must match the line spacing inside the paragraph.
     if len(block) > 1:
@@ -166,10 +219,10 @@ def _is_wrap(lines, block, i, following, horizontal) -> bool:
     ):
         return False
     # A ruled line or the edge of a shaded row. An underline is not wider than its text.
-    for e in horizontal:
-        if prev.bottom - 0.3 * size < e["top"] < line.bottom - 0.5 * size:
-            covers = e["x0"] < prev.x0 + 1 and e["x1"] > prev.x1 - 1
-            if covers and e["x1"] - e["x0"] > prev.x1 - prev.x0 + 3:
+    for x0, x1, y, boxed in rules:
+        if prev.bottom - 0.3 * size < y < line.bottom - 0.5 * size:
+            covers = x0 < prev.x0 + 1 and x1 > prev.x1 - 1
+            if covers and (boxed or x1 - x0 > prev.x1 - prev.x0 + 3):
                 return False
 
     if line.text[:1].islower() or _BROKEN_WORD.search(prev.text):

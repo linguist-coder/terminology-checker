@@ -2,6 +2,7 @@
 
 import json
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -67,21 +68,55 @@ class TextTests(unittest.TestCase):
         self.assertEqual(self._contexts("status code", "Device status\n\ncode history\n"), [])
         self.assertEqual(self._contexts("email", "Send an e-\nmail to the office.\n"), [])
 
+    def test_hyphen_inside_a_term(self):
+        for term, text in (
+            ("8-bit", "Switch to 8-\nbit mode."),
+            ("UTF-8", "Save as UTF-\n8 without a BOM."),
+            ("e\u2010mail", "Use e\u2010\nmail."),
+            ("USB-C", "Connect via USB-\nC. Then reboot."),
+        ):
+            with self.subTest(term=term):
+                contexts = self._contexts(term, text)
+                self.assertEqual(len(contexts), 1)
+                self.assertIn(term, contexts[0])
+
+    def test_hyphen_before_and_or(self):
+        text = "Run pre-\nand/or post-installation checks.\n"
+        self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
+
+    def test_separate_lines_of_plain_text(self):
+        # Without the check for each kind of line, these would be joined.
+        self.assertEqual(self._contexts("network printer", "# Set up the network\nprinter cable\n"), [])
+        self.assertEqual(self._contexts("network printer", "Type: network\nprinter model: X2\n"), [])
+        self.assertEqual(
+            self._contexts("cable", "- Open the settings and select the output\n- Connect the cable\n"),
+            ["- Connect the cable"])
+
+    def test_long_input_is_fast(self):
+        start = time.perf_counter()
+        spaces = [GlossaryEntry("word  " * 40 + "end", "x", ""), GlossaryEntry("a" * 8000, "x", "")]
+        self.assertEqual(find_matches("word \n " * 40 + "bad", spaces), [])
+        found = find_matches("run\n" + "use " * 60000, [GlossaryEntry("use", "x", "")])
+        self.assertEqual(len(found), 60000)
+        self.assertLess(time.perf_counter() - start, 5)
+
     def test_rest_of_a_broken_word_is_not_a_term(self):
         self.assertEqual(self._contexts("view", "Open the print pre-\nview first.\n"), [])
+        self.assertEqual(self._contexts("view", "Open the pre-" + " " * 50 + "\nview first.\n"), [])
         self.assertEqual(len(self._contexts("view", "Open the print\nview first.\n")), 1)
         self.assertEqual(len(self._contexts("printer", "a network-printer driver\n")), 1)
 
 
 class PdfLayoutTests(unittest.TestCase):
-    def _page_text(self, rows, edges=()):
+    def _page_text(self, rows, edges=(), curves=()):
         """`rows` maps the top of each 10 pt line to its words as (text, x0, x1)."""
         words = [
             {"text": text, "x0": x0, "x1": x1, "top": top, "bottom": top + 10,
              "chars": [{"size": 10, "fontname": "Helvetica", "bottom": top + 10}]}
             for top, row in rows.items() for text, x0, x1 in row
         ]
-        return pdf_page_text(SimpleNamespace(edges=list(edges), extract_words=lambda **_: words))
+        return pdf_page_text(SimpleNamespace(
+            edges=list(edges), curves=list(curves), rects=[], images=[], extract_words=lambda **_: words))
 
     def test_columns_with_one_gap_per_line(self):
         self.assertEqual(
@@ -93,6 +128,41 @@ class PdfLayoutTests(unittest.TestCase):
         self.assertEqual(
             self._page_text({100: [("Device", 50, 80), ("status", 83, 110), ("Code", 300, 324)]}),
             "Device status\n\nCode")
+
+    def test_several_cells_with_equal_gaps(self):
+        row = [("network", 50, 85), ("printer", 200, 228), ("status", 350, 377)]
+        self.assertEqual(self._page_text({100: row}), "network\n\nprinter\n\nstatus")
+
+    def test_two_words_in_a_narrow_justified_column(self):
+        self.assertEqual(
+            self._page_text({100: [("prior", 50, 70), ("to", 101, 110)], 112: [("installation.", 50, 102)]}),
+            "prior to\ninstallation.")
+
+    def test_vertical_rule_between_cells(self):
+        words = {100: [("network", 50, 85), ("printer", 98, 126)]}
+        rule = {"orientation": "v", "x0": 91, "x1": 91, "top": 95, "bottom": 115}
+        self.assertEqual(self._page_text(words), "network printer")
+        self.assertEqual(self._page_text(words, [rule]), "network\n\nprinter")
+
+    def test_bullets(self):
+        first, second = "Open Settings and select Audio output", "Tray selection"
+        rows = {100: [(first, 60, 240)], 112: [(second, 60, 125)]}
+        dots = [{"x0": 50, "x1": 53, "top": top + 4, "bottom": top + 7} for top in rows]
+        self.assertEqual(self._page_text(rows), f"{first}\n{second}")
+        self.assertEqual(self._page_text(rows, curves=dots), f"{first}\n\n{second}")
+        # A bullet character far from its text
+        rows = {top: [("\u2022", 20, 24), *row] for top, row in rows.items()}
+        self.assertEqual(self._page_text(rows), f"\u2022 {first}\n\n\u2022 {second}")
+
+    def test_rule_in_pieces_or_with_sides(self):
+        rows = {100: [("network", 50, 85)], 116: [("printer", 50, 78)]}
+        h = {"orientation": "h", "top": 113, "bottom": 113}
+        pieces = [{**h, "x0": 45, "x1": 80}, {**h, "x0": 80, "x1": 149}]
+        self.assertEqual(self._page_text(rows, pieces), "network\n\nprinter")
+        rule = {**h, "x0": 49, "x1": 86}
+        sides = [{"orientation": "v", "x0": x, "x1": x, "top": 97, "bottom": 130} for x in (49, 86)]
+        self.assertEqual(self._page_text(rows, [rule]), "network\nprinter")
+        self.assertEqual(self._page_text(rows, [rule, *sides]), "network\n\nprinter")
 
     def test_rule_between_two_lines(self):
         rows = {100: [("network", 50, 85)], 116: [("printer", 50, 78)]}

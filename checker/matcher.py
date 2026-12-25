@@ -13,7 +13,12 @@ from .extractor import GlossaryEntry
 MAX_OUTPUT_TOKENS = 16000
 _HYPHEN = "[-\u2010\u00ad]"
 # After a line-end hyphen, "view" in "pre-" / "view" is only the rest of a longer word.
-_PREFIX_AT_END = re.compile(rf"\b(?:de|dis|inter|mis|over|pre|re|sub|un){_HYPHEN}\Z", re.IGNORECASE)
+# In "pre-" / "and post-installation" the hyphen does not divide a word.
+_WRAP = r"[^\S\n]*\n[^\S\n]*"
+_JOINING_WORD = r"(?:and|or|to)\b"
+_SPLIT_PREFIX = re.compile(
+    rf"\b(?:de|dis|inter|mis|over|pre|re|sub|un){_HYPHEN}{_WRAP}(?=\S)(?!{_JOINING_WORD})", re.IGNORECASE
+)
 REVIEW_REASON = "No usable AI decision for this item. Please review it manually."
 
 
@@ -32,16 +37,19 @@ class Match:
 def find_matches(text: str, glossary: list[GlossaryEntry]) -> list[Match]:
     """Rule-based pass: find all occurrences of wrong terms."""
     matches = []
-    sentences = _split_sentences(text)
+    sentences = [
+        (sentence, {m.end() for m in _SPLIT_PREFIX.finditer(sentence)})
+        for sentence in _split_sentences(text)
+    ]
 
     for entry in glossary:
         if not entry.wrong_term:
             continue
         pattern = _term_pattern(entry.wrong_term)
-        for sentence in sentences:
+        for sentence, word_rests in sentences:
             context = None
             for m in pattern.finditer(sentence):
-                if _follows_split_prefix(sentence, m.start()):
+                if m.start() in word_rests:
                     continue
                 context = context or _on_one_line(sentence)
                 matches.append(Match(
@@ -62,18 +70,19 @@ def _term_pattern(term: str) -> re.Pattern:
     """
     start = r"\b" if re.match(r"\w", term) else ""
     end = r"\b" if re.search(r"\w\Z", term) else ""
-    wrap = r"[^\S\n]*\n[^\S\n]*"
 
     pattern = ""
-    for i, char in enumerate(term):
-        if char == " ":
-            pattern += f"(?: |{wrap})"
+    for part in re.findall(r" +|[^ ]+", term):
+        if part[0] == " ":
+            pattern += f"(?:{part}|{_WRAP})"
             continue
-        pattern += re.escape(char)
-        if char == "-" and term[i - 1:i].isalpha() and term[i + 1:i + 2].isalpha():
-            pattern += f"(?:{wrap})?"  # "e-" / "mail"
-        elif re.search(r"[^\W\d_]{2}\Z", term[:i + 1]) and re.match(r"[^\W\d_]{2}", term[i + 1:]):
-            pattern += f"(?:{_HYPHEN}{wrap})?"  # "utili-" / "se"
+        for i, char in enumerate(part):
+            pattern += re.escape(char)
+            around = part[max(0, i - 1):i + 3]
+            if char in "-\u2010" and 0 < i < len(part) - 1:
+                pattern += f"(?:{_WRAP})?"  # "e-" / "mail"
+            elif i and len(around) == 4 and around.isalpha():
+                pattern += f"(?:{_HYPHEN}{_WRAP})?"  # "utili-" / "se"
     return re.compile(start + pattern + end, re.IGNORECASE)
 
 
@@ -81,16 +90,11 @@ def _on_one_line(text: str) -> str:
     """Join wrapped lines for the report. A line-end hyphen stays visible: "utili-se"."""
     joined = ""
     for line in text.split("\n"):
-        glue = "" if re.search(rf"[^\W\d_]{_HYPHEN}\Z", joined[-2:]) else " "
-        joined += glue + line.strip()
+        line = line.strip()
+        divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
+        glue = "" if divided and not re.match(_JOINING_WORD, line, re.IGNORECASE) else " "
+        joined += glue + line
     return joined.strip()
-
-
-def _follows_split_prefix(sentence: str, start: int) -> bool:
-    line_end = sentence.rfind("\n", 0, start)
-    if line_end < 0 or sentence[line_end:start].strip():
-        return False
-    return bool(_PREFIX_AT_END.search(sentence[max(0, line_end - 40):line_end].rstrip()))
 
 
 def confirm_with_claude(matches: list[Match], model: str = "claude-sonnet-4-6") -> list[Match]:
