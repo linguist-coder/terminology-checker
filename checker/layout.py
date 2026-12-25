@@ -188,9 +188,10 @@ def _is_full(words, size, next_rows) -> bool:
         if below is None or not 0 < below["top"] - start["top"] < 3 * size:
             continue
         # In a table, a cell below starts at the same place. That can also happen by chance in
-        # justified text, but then the next line ends at the same place too.
+        # justified text, but then the next line of text ends at the same place too.
+        line_ends = [a for a, b in zip(row, row[1:]) if b["x0"] - a["x1"] > size] + [row[-1]]
         if any(abs(w["x0"] - end["x0"]) < 1 < abs(w["x1"] - end["x1"]) for w in starts) and not any(
-            abs(w["x1"] - end["x1"]) < 0.5 for w in row
+            abs(w["x1"] - end["x1"]) < 0.5 for w in line_ends
         ):
             return False
         width = sum(w["x1"] - w["x0"] + 0.36 * size for w in words) + below["x1"] - below["x0"]

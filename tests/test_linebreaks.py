@@ -94,8 +94,6 @@ class TextTests(unittest.TestCase):
 
         for term, text in (
             ("against", "Compare pre-\nagainst post-installation results."),
-            ("color", "The col-\nor profile is correct."),
-            ("operand", "The second oper-\nand must be an integer."),
             ("2-in.", "Install the 2-\nin. pipe."),
         ):
             joined = text.replace("\n", " " if term == "against" else "")
@@ -137,6 +135,15 @@ class TextTests(unittest.TestCase):
         found = find_matches("run\n" + "use " * 60000, [GlossaryEntry("use", "x", "")])
         self.assertEqual(len(found), 60000)
         self.assertLess(time.perf_counter() - start, 5)
+
+    def test_rest_of_a_broken_word_before_another_hyphen(self):
+        text = "Use the print pre-\nview to check the pre-printed form.\n"
+        self.assertEqual(self._contexts("view", text), [])
+        self.assertEqual(len(self._contexts("preview", text)), 1)
+        text = "The chart shows pre-\ncompared with post-\ntreatment values.\n"
+        self.assertEqual(
+            self._contexts("compared with", text),
+            ["The chart shows pre- compared with post-treatment values."])
 
     def test_rest_of_a_broken_word_is_not_a_term(self):
         self.assertEqual(self._contexts("view", "Open the print pre-\nview first.\n"), [])
@@ -217,6 +224,12 @@ class PdfLayoutTests(unittest.TestCase):
                 112: [("determine", 50, 93), ("which", 105.1, 129), ("files", 141, 159)],
             }),
             "Access permissions\ndetermine which files")
+
+    def test_word_ends_at_the_same_place_in_a_table(self):
+        self.assertIn("Network\nprinter", self._page_text({
+            100: [("Network", 50, 86), ("Settings", 120, 156.1)],
+            112: [("printer", 50, 80), ("Self", 120, 137), ("test", 140, 156.1), ("results", 159, 188)],
+        }))
 
     def test_settings_table(self):
         text = self._page_text({

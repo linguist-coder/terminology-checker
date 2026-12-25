@@ -18,18 +18,14 @@ _WRAP = r"[^\S\n]*\n[^\S\n]*"
 _PREFIX = r"\b(?:de|dis|inter|mis|over|pre|re|sub|un)"
 # Words that can follow in "pre- and post-installation". None of them ends a word like "rebut".
 _JOINING_WORD = (
-    r"(?:along|and|as|at|by|during|for|from|if|in|including|instead|into|is|nor|not|of|on|or|plus"
-    r"|rather|than|then|through|to|together|until|versus|via|vs|when|while|with|without)"
-    r"\b(?![-\u2010])"
+    r"(?:after|against|along|alongside|and|are|as|at|because|before|by|can|combined|compared|due|during"
+    r"|followed|for|from|if|in|including|instead|into|is|must|nor|not|of|on|only|or|plus|rather|relative"
+    r"|should|since|than|then|through|to|together|unless|until|versus|via|vs|was|were|when|where|whether"
+    r"|while|will|with|without)\b(?![-\u2010])"
 )
-# Another word with a hyphen soon after, as in "pre-" / "compared with post-installation"
-_SECOND_PREFIX = (
-    r"(?:[^\s\u2010-]+\s+){1,6}(?:de|inter|intra|non|over|post|pre|re|sub|un|under)[-\u2010]\w"
-)
-_ANY_HYPHEN = r"\S*\s+(?:[^\s\u2010-]+\s+){0,5}[^\s\u2010-]+[-\u2010]\w"
 _SPLIT_PREFIX = re.compile(
     rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
-    rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD}|{_SECOND_PREFIX})",
+    rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
     re.IGNORECASE,
 )
 REVIEW_REASON = "No usable AI decision for this item. Please review it manually."
@@ -106,17 +102,15 @@ def _term_pattern(term: str) -> re.Pattern:
 
 def _on_one_line(text: str) -> str:
     """Join wrapped lines for the report. A line-end hyphen stays visible: "utili-se"."""
-    lines = [line.strip() for line in text.splitlines()]
     joined = ""
-    for i, line in enumerate(lines):
+    for line in text.splitlines():
+        line = line.strip()
         divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
         if divided and joined[-1] != "\u00ad":
-            # "pre-" / "and later", "single-" / "or double-sided", but not "col-" / "or"
-            rest = " ".join(lines[i:i + 2])[:200]
-            follow = rf"{_JOINING_WORD}{_ANY_HYPHEN}"
-            if re.search(rf"{_PREFIX}[-\u2010]\Z", joined[-10:], re.IGNORECASE):
-                follow = rf"{_JOINING_WORD}|{_SECOND_PREFIX}"
-            divided = not re.match(follow, rest, re.IGNORECASE)
+            # "single-" / "or double-sided", "pre-" / "to post-", but not "ali-" / "as"
+            after_prefix = re.search(rf"{_PREFIX}{_HYPHEN}\Z", joined[-10:], re.IGNORECASE)
+            follow = _JOINING_WORD if after_prefix else r"(?:and|or)\b(?![-\u2010])"
+            divided = not re.match(follow, line, re.IGNORECASE)
         joined += ("" if divided else " ") + line
     return joined.strip()
 
