@@ -171,6 +171,8 @@ def _is_justified(row, i, gaps, size, next_rows) -> bool:
         first -= 1
     while last < len(gaps) and abs(gaps[last] - gaps[i]) < 0.1 * gaps[i]:
         last += 1
+    if last - first > 8:
+        return False  # too many wide gaps for a line of text, so this is a table row
     # The space to the next column can be as wide by chance, so try each start and end.
     return any(
         _is_full(row[start:stop + 1], size, next_rows)
