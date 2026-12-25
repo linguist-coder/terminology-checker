@@ -85,12 +85,21 @@ class TextTests(unittest.TestCase):
         text = "Run pre-\nand/or post-installation checks.\n"
         self.assertEqual(self._contexts("and/or", text), ["Run pre- and/or post-installation checks."])
 
-        for term in ("versus", "vs.", "through", "rather than", "instead of", "along with", "in"):
+        for term in ("versus", "vs.", "through", "rather than", "instead of", "along with", "in",
+                     "against", "followed by", "compared with"):
             self.assertEqual(len(self._contexts(term, f"Compare pre-\n{term} post-release data.\n")), 1)
         self.assertEqual(self._contexts("alias", "Check the ali-\nas first.\n"), ["Check the ali-as first."])
         text = "Run the pre-\nas well as the post-installation tests.\n"
         self.assertEqual(len(self._contexts("as well as", text)), 1)
 
+        for term, text in (
+            ("against", "Compare pre-\nagainst post-installation results."),
+            ("color", "The col-\nor profile is correct."),
+            ("operand", "The second oper-\nand must be an integer."),
+            ("2-in.", "Install the 2-\nin. pipe."),
+        ):
+            joined = text.replace("\n", " " if term == "against" else "")
+            self.assertTrue(joined.startswith(self._contexts(term, text)[0]))
         text = "Make sure you use single-\nor double-sided printing.\n"
         self.assertEqual(
             self._contexts("make sure", text), ["Make sure you use single- or double-sided printing."])
@@ -192,6 +201,30 @@ class PdfLayoutTests(unittest.TestCase):
                 112: [("authentication,", 65, 130), ("20", 200, 211)],
             }),
             "1. Prior to\nauthentication,\n\nSee page\n\n20")
+
+        # The space between the columns is as wide as the stretched word space.
+        self.assertIn("In order to", self._page_text({
+            100: [("Go", 50, 63), ("to", 66, 75), ("the", 78, 92), ("next", 112, 130),
+                  ("In", 150, 158), ("order", 178, 202), ("to", 222, 230)],
+            112: [("page", 50, 72), ("for", 82, 94), ("more", 107, 130), ("authenticate", 150, 205),
+                  ("the", 216, 230)],
+        }))
+
+    def test_word_below_starts_at_the_same_place(self):
+        self.assertEqual(
+            self._page_text({
+                100: [("Access", 50, 82), ("permissions", 105.7, 159)],
+                112: [("determine", 50, 93), ("which", 105.1, 129), ("files", 141, 159)],
+            }),
+            "Access permissions\ndetermine which files")
+
+    def test_settings_table(self):
+        text = self._page_text({
+            100: [("Power", 50, 79), ("On", 120, 133)],
+            112: [("Wi-Fi", 50, 73), ("Off", 120, 133.4)],
+            124: [("Bluetooth", 50, 93), ("On", 120, 133)],
+        })
+        self.assertNotIn("Power On", text)
 
     def test_two_narrow_columns(self):
         self.assertEqual(

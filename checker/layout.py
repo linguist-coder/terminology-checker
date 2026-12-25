@@ -80,13 +80,9 @@ def pdf_page_text(page) -> str:
 
     above, below = {}, {}
     for i, line in enumerate(lines):
-        candidates = [
-            j for j, other in enumerate(lines)
-            if other.bottom < line.bottom - 1 and _overlap(other, line)
-        ]
-        if candidates:
-            above[i] = max(candidates, key=lambda j: (lines[j].bottom, _overlap(lines[j], line)))
-            j = above[i]
+        j = _line_above(lines, i)
+        if j is not None:
+            above[i] = j
             if j not in below or (lines[i].bottom, -_overlap(lines[i], lines[j])) < (
                 lines[below[j]].bottom, -_overlap(lines[below[j]], lines[j])
             ):
@@ -105,6 +101,19 @@ def pdf_page_text(page) -> str:
             block_of[i] = [i]
             blocks.append(block_of[i])
     return "\n\n".join("\n".join(lines[i].text for i in block) for block in blocks)
+
+
+def _line_above(lines, i) -> int | None:
+    """The nearest line above that shares some width. `lines` is sorted by position."""
+    best = None
+    for j in range(i - 1, -1, -1):
+        if best is not None and lines[j].bottom < lines[best].bottom:
+            break
+        overlap = _overlap(lines[j], lines[i])
+        if overlap and lines[j].bottom < lines[i].bottom - 1:
+            if best is None or overlap >= _overlap(lines[best], lines[i]):
+                best = j
+    return best
 
 
 def _page_lines(page, vertical) -> list[_Line]:
@@ -134,7 +143,9 @@ def _page_lines(page, vertical) -> list[_Line]:
                 abs(w["x0"] - b["x0"]) < 1 and 3 < abs(w["top"] - b["top"]) < 5 * size
                 for starts in cell_starts[max(0, n - 5):n + 6] for w in starts
             )
-            if wide and _is_justified(row, i, gaps, size, cell_starts[n + 1:n + 3]):
+            if wide and _is_justified(
+                row, i, gaps, size, list(zip(rows, cell_starts))[n + 1:n + 3]
+            ):
                 wide = False
             if len(parts[-1]) == 1 and _LIST_MARKER.match(a["text"] + " x"):
                 wide = False  # the space after a bullet
@@ -150,7 +161,7 @@ def _page_lines(page, vertical) -> list[_Line]:
     return sorted(lines, key=lambda line: (line.bottom, line.x0))
 
 
-def _is_justified(row, i, gaps, size, next_starts) -> bool:
+def _is_justified(row, i, gaps, size, next_rows) -> bool:
     """True if gap `i` is only stretched word space in a narrow justified column.
 
     In such a line the gaps are equal, and the first word of the next line would not fit.
@@ -160,20 +171,28 @@ def _is_justified(row, i, gaps, size, next_starts) -> bool:
         first -= 1
     while last < len(gaps) and abs(gaps[last] - gaps[i]) < 0.1 * gaps[i]:
         last += 1
-    start = row[first]
-    # The space to the next column can be as wide by chance, so try each possible line end.
-    for stop in range(i + 1, last + 1):
-        end = row[stop]
-        text_width = sum(w["x1"] - w["x0"] + 0.36 * size for w in row[first:stop + 1])
-        for starts in next_starts:
-            if not 0 < starts[0]["top"] - start["top"] < 3 * size:
-                continue
-            # A cell below starts at the same place but ends elsewhere, so this is a table.
-            if any(abs(w["x0"] - end["x0"]) < 1 < abs(w["x1"] - end["x1"]) for w in starts):
-                continue
-            below = next((w for w in starts if -1 < start["x0"] - w["x0"] < 3 * size), None)
-            if below and text_width + below["x1"] - below["x0"] > end["x1"] - start["x0"]:
-                return True
+    # The space to the next column can be as wide by chance, so try each start and end.
+    return any(
+        _is_full(row[start:stop + 1], size, next_rows)
+        for start in range(first, i + 1) for stop in range(i + 1, last + 1)
+    )
+
+
+def _is_full(words, size, next_rows) -> bool:
+    """True if the first word below `words` would not fit after them with normal spaces."""
+    start, end = words[0], words[-1]
+    for row, starts in next_rows:
+        below = next((w for w in starts if -1 < start["x0"] - w["x0"] < 3 * size), None)
+        if below is None or not 0 < below["top"] - start["top"] < 3 * size:
+            continue
+        # In a table, a cell below starts at the same place. That can also happen by chance in
+        # justified text, but then the next line ends at the same place too.
+        if any(abs(w["x0"] - end["x0"]) < 1 < abs(w["x1"] - end["x1"]) for w in starts) and not any(
+            abs(w["x1"] - end["x1"]) < 0.5 for w in row
+        ):
+            return False
+        width = sum(w["x1"] - w["x0"] + 0.36 * size for w in words) + below["x1"] - below["x0"]
+        return width > end["x1"] - start["x0"]
     return False
 
 

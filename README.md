@@ -81,7 +81,7 @@ Save old `.doc` files as `.docx` first.
   - the split falls between two pages or two columns
   - a normal hyphen leaves only one letter of a word on a line, as in `e-` / `mail` for `email`
   - the next line starts with a capital letter or a digit and the layout does not show that the text goes on, for example in a short caption or in centered text
-  - a PDF has a narrow justified column in a fixed-width font such as Courier
+  - a PDF has narrow justified columns, and the stretched space between words looks like the space between two columns (rare, mostly in a fixed-width font such as Courier)
 - Different list items, headings, paragraphs and table cells are kept apart. Without clear spacing or ruled lines, two of them can still be joined and give a false result, mostly when the second one starts in lower case.
 - A term is usually missed when a Japanese or Chinese character comes directly before or after it.
 

@@ -22,9 +22,14 @@ _JOINING_WORD = (
     r"|rather|than|then|through|to|together|until|versus|via|vs|when|while|with|without)"
     r"\b(?![-\u2010])"
 )
+# Another word with a hyphen soon after, as in "pre-" / "compared with post-installation"
+_SECOND_PREFIX = (
+    r"(?:[^\s\u2010-]+\s+){1,6}(?:de|inter|intra|non|over|post|pre|re|sub|un|under)[-\u2010]\w"
+)
+_ANY_HYPHEN = r"\S*\s+(?:[^\s\u2010-]+\s+){0,5}[^\s\u2010-]+[-\u2010]\w"
 _SPLIT_PREFIX = re.compile(
     rf"\w\u00ad{_WRAP}(?=\S)"  # a soft hyphen always divides a word
-    rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD})",
+    rf"|{_PREFIX}[-\u2010]{_WRAP}(?=\S)(?!{_JOINING_WORD}|{_SECOND_PREFIX})",
     re.IGNORECASE,
 )
 REVIEW_REASON = "No usable AI decision for this item. Please review it manually."
@@ -101,16 +106,18 @@ def _term_pattern(term: str) -> re.Pattern:
 
 def _on_one_line(text: str) -> str:
     """Join wrapped lines for the report. A line-end hyphen stays visible: "utili-se"."""
+    lines = [line.strip() for line in text.splitlines()]
     joined = ""
-    for line in text.splitlines():
-        line = line.strip()
+    for i, line in enumerate(lines):
         divided = re.search(rf"[^\W_]{_HYPHEN}\Z", joined[-2:])
-        if divided and joined[-1] != "\u00ad" and re.match(_JOINING_WORD, line, re.IGNORECASE):
-            # "single-" / "or double-sided", "pre-" / "to post-", but not "bi-" / "as"
-            divided = not re.match(r"(?:and|or)\b", line, re.IGNORECASE) and not re.search(
-                rf"(?:{_PREFIX}|\d)[-\u2010]\Z", joined[-10:], re.IGNORECASE)
-        glue = "" if divided else " "
-        joined += glue + line
+        if divided and joined[-1] != "\u00ad":
+            # "pre-" / "and later", "single-" / "or double-sided", but not "col-" / "or"
+            rest = " ".join(lines[i:i + 2])[:200]
+            follow = rf"{_JOINING_WORD}{_ANY_HYPHEN}"
+            if re.search(rf"{_PREFIX}[-\u2010]\Z", joined[-10:], re.IGNORECASE):
+                follow = rf"{_JOINING_WORD}|{_SECOND_PREFIX}"
+            divided = not re.match(follow, rest, re.IGNORECASE)
+        joined += ("" if divided else " ") + line
     return joined.strip()
 
 
