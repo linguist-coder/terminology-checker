@@ -55,6 +55,7 @@ def run_check(
 
         confirmed = [m for m in matches if m.ai_confirmed]
         skipped = len(matches) - len(confirmed)
+        review = sum(m.needs_review for m in confirmed)
 
         # ── Summary ──────────────────────────────────────────────
         ai_label = "Claude AI" if use_ai else "Rule-based only"
@@ -66,8 +67,9 @@ def run_check(
             f"| Document | `{doc_path.name}` |",
             f"| Glossary entries | {len(glossary)} |",
             f"| Candidates found | {len(matches)} |",
-            f"| **Violations confirmed** | **{len(confirmed)}** |",
+            f"| **Violations confirmed** | **{len(confirmed) - review}** |",
             f"| Skipped (false positives) | {skipped} |",
+            *([f"| Needs manual review | {review} |"] if review else []),
             f"| Verification | {ai_label} |",
             "",
         ]

@@ -28,6 +28,8 @@ def write_text(matches: list[Match], output_path: str | Path, source_file: str =
 
     confirmed = [m for m in matches if m.ai_confirmed]
     skipped = len(matches) - len(confirmed)
+    review = sum(m.needs_review for m in confirmed)
+    counts = f"skipped by AI: {skipped}" + (f", needs review: {review}" if review else "")
 
     lines = [
         "=" * 60,
@@ -37,7 +39,7 @@ def write_text(matches: list[Match], output_path: str | Path, source_file: str =
     if source_file:
         lines.append(f"Source    : {source_file}")
     lines += [
-        f"Violations: {len(confirmed)}  (skipped by AI: {skipped})",
+        f"Violations: {len(confirmed) - review}  ({counts})",
         "=" * 60,
         "",
     ]
@@ -60,10 +62,13 @@ def write_text(matches: list[Match], output_path: str | Path, source_file: str =
 def print_summary(matches: list[Match]) -> None:
     confirmed = [m for m in matches if m.ai_confirmed]
     skipped = len(matches) - len(confirmed)
+    review = sum(m.needs_review for m in confirmed)
 
     print(f"\n{'='*60}")
-    print(f"  Violations confirmed : {len(confirmed)}")
+    print(f"  Violations confirmed : {len(confirmed) - review}")
     print(f"  Skipped by AI        : {skipped}")
+    if review:
+        print(f"  Needs manual review  : {review}")
     print(f"{'='*60}\n")
 
     for i, m in enumerate(confirmed, 1):

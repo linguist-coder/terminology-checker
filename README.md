@@ -21,6 +21,8 @@ Design notes: [A Rule-First Approach to AI-Assisted Terminology QA](https://www.
 - **CLI** — scriptable for batch processing
 - **CSV report** — downloadable violation list with context and AI reasoning
 
+See [CHANGELOG.md](CHANGELOG.md) for recent changes.
+
 ## Installation
 
 ```bash
@@ -62,6 +64,22 @@ Options:
 | `--no-ai` | Skip Claude API — rule-based detection only |
 | `--out DIR` | Output directory (default: `output/`) |
 
+### What is checked in Word files
+
+The checker reads body text and tables, including nested tables. It does not read:
+
+- headers, footers, footnotes, comments and text boxes
+- insertions made with Track Changes that are not accepted yet
+- content controls inside a paragraph, such as form fields
+- tables of contents inserted from Word's built-in gallery (other tables of contents may be checked)
+
+Save old `.doc` files as `.docx` first.
+
+### Known limits
+
+- A term of two or more words is missed if a line break splits it. This mostly affects PDF files.
+- A term is usually missed when a Japanese or Chinese character comes directly before or after it.
+
 ## Glossary Format
 
 Create a CSV file with the following columns:
@@ -82,6 +100,8 @@ prior to,before,verbose phrase
 due to the fact that,because,verbose phrase
 ```
 
+Save the file as comma-separated UTF-8. In Excel, choose "CSV UTF-8". The checker stops with an error if the file has no `wrong_term` column or no terms.
+
 ## Sample Data
 
 | File | Description |
@@ -91,9 +111,12 @@ due to the fact that,because,verbose phrase
 | `data/sample_document.docx` | Word version of the same document |
 | `data/glossary_sample.csv` | 17-entry sample glossary |
 
-Generate sample files:
+With `--no-ai`, each sample document gives 16 results.
+
+To generate the PDF and Word samples again:
 
 ```bash
+pip install fpdf2
 python data/create_sample_pdf.py
 python data/create_sample_docx.py
 ```
@@ -119,7 +142,15 @@ Document (PDF / DOCX / TXT)
   Violation report (CSV + TXT)
 ```
 
-The AI confirmation step sends all candidates in a single API call to minimise cost. On a typical 1,000-word document with a 17-entry glossary, total API cost is under $0.02.
+The AI confirmation step sends all candidates in a single API call to minimise cost. Candidates without a usable answer, for example because the reply was cut off, stay in the report as "needs review". On a typical 1,000-word document with a 17-entry glossary, total API cost is under $0.02.
+
+## Tests
+
+```bash
+python -m unittest discover
+```
+
+The tests use a stub in place of the Claude API, so they need no API key.
 
 ## Tech Stack
 

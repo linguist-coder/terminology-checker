@@ -20,6 +20,14 @@ from checker.reporter import write_csv, write_text, print_summary
 
 
 def main() -> None:
+    try:
+        run()
+    except ValueError as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
+
+
+def run() -> None:
     parser = argparse.ArgumentParser(description="Check terminology violations in a document.")
     parser.add_argument("document", help="Path to document (PDF, DOCX, or TXT)")
     parser.add_argument("glossary", help="Path to glossary CSV")
