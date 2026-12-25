@@ -150,6 +150,9 @@ class PdfLayoutTests(unittest.TestCase):
         dots = [{"x0": 50, "x1": 53, "top": top + 4, "bottom": top + 7} for top in rows]
         self.assertEqual(self._page_text(rows), f"{first}\n{second}")
         self.assertEqual(self._page_text(rows, curves=dots), f"{first}\n\n{second}")
+        # Parts of an icon next to a paragraph are not bullets.
+        icon = [*dots, {"x0": 30, "x1": 52, "top": 95, "bottom": 125}]
+        self.assertEqual(self._page_text(rows, curves=icon), f"{first}\n{second}")
         # A bullet character far from its text
         rows = {top: [("\u2022", 20, 24), *row] for top, row in rows.items()}
         self.assertEqual(self._page_text(rows), f"\u2022 {first}\n\n\u2022 {second}")

@@ -71,7 +71,10 @@ def pdf_page_text(page) -> str:
     lines = _page_lines(page, vertical)
     shapes = [*page.curves, *page.rects, *page.images]
     for line in lines:
-        line.drawn_bullet = any(_is_bullet(shape, line) for shape in shapes)
+        line.drawn_bullet = any(
+            _is_bullet(shape, line) and not any(_is_same_icon(shape, other) for other in shapes)
+            for shape in shapes
+        )
 
     above, below = {}, {}
     for i, line in enumerate(lines):
@@ -185,6 +188,17 @@ def _is_bullet(shape, line: _Line) -> bool:
         and -1 < line.x0 - shape["x1"] < 3 * line.size
         and line.top < (shape["top"] + shape["bottom"]) / 2 < line.bottom
     )
+
+
+def _is_same_icon(shape, other) -> bool:
+    """True if a small shape is only one part of a drawing, as in a recycling symbol."""
+    near = (
+        other["x0"] < shape["x1"] + 2 and other["x1"] > shape["x0"] - 2
+        and other["top"] < shape["bottom"] + 2 and other["bottom"] > shape["top"] - 2
+    )
+    # The same dot can be drawn twice, and a shaded area behind the text is much wider.
+    same = abs(other["x0"] - shape["x0"]) < 1 and abs(other["bottom"] - shape["bottom"]) < 1
+    return near and not same and other["x1"] - other["x0"] < 100
 
 
 def _same_size(a: _Line, b: _Line) -> bool:
