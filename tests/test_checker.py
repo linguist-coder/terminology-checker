@@ -15,6 +15,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
+import pdfplumber
 from docx import Document
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
@@ -308,6 +309,16 @@ class CommandLineTests(TempDirTest):
                 with open(report, encoding="utf-8", newline="") as f:
                     found = [row["Wrong Term"] for row in csv.DictReader(f)]
                 self.assertEqual({t: found.count(t) for t in found}, expected)
+
+    def test_sample_pdf_text_is_on_the_page(self):
+        """Text outside the page is still extracted, so the 16 results do not show it."""
+        with pdfplumber.open(DATA / "sample_document.pdf") as pdf:
+            for page in pdf.pages:
+                self.assertTrue(page.chars)
+                outside = [c["text"] for c in page.chars
+                           if c["x0"] < 0 or c["x1"] > page.width
+                           or c["top"] < 0 or c["bottom"] > page.height]
+                self.assertEqual(outside, [])
 
     def test_unusable_glossary_stops_the_run(self):
         glossary = self.dir / "empty.csv"

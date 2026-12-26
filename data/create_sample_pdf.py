@@ -54,7 +54,7 @@ page_width = pdf.w - pdf.l_margin - pdf.r_margin
 for style, size, text in content:
     pdf.set_font("Helvetica", style=style, size=size)
     if text:
-        pdf.multi_cell(page_width, 7, text)
+        pdf.multi_cell(page_width, 7, text, new_x="LMARGIN", new_y="NEXT")
     else:
         pdf.ln(4)
 

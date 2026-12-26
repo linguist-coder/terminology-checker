@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- About half of the text in `data/sample_document.pdf` was printed outside the page and could not be seen. The file and the script that makes it are corrected. The text is the same and still gives 16 results.
+
 ## 2026-12-26
 
 ### Fixed
